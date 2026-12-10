@@ -176,7 +176,6 @@ const hueOf = (name: string) => [...name].reduce((sum, c) => sum + c.charCodeAt(
                 value="borrar"
                 formnovalidate
                 data-confirm={`¿Sacarle el acceso a ${user.username}?`}
-                onclick="return confirm(this.dataset.confirm)"
                 class="adm-btn adm-btn--danger adm-modal__left"
               >
                 <span class="material-symbols-outlined">person_remove</span><span class="adm-hide-sm">Sacar el acceso</span>

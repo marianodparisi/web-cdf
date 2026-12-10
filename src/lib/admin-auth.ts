@@ -4,6 +4,9 @@ import mysql from 'mysql2/promise';
 import { readEnv } from './env';
 
 const SESSION_COOKIE = 'cdf_admin_session';
+/** En https la cookie lleva `__Host-`: el navegador la exige Secure, sin
+ *  Domain y con Path=/, así un subdominio no puede pisarla ni leerla. */
+const SECURE_SESSION_COOKIE = '__Host-cdf_admin_session';
 const SESSION_MAX_AGE = 60 * 60 * 8;
 
 let pool: mysql.Pool | null = null;
@@ -12,6 +15,7 @@ let bootstrapped = false;
 export type AdminRole = 'admin' | 'editor';
 
 export interface AdminSession {
+  userId: number;
   username: string;
   role: AdminRole;
   sections: string[];
@@ -24,7 +28,22 @@ type AdminUserRow = {
   email: string | null;
   password_hash: string;
   role: AdminRole;
+  session_version?: number;
 };
+
+/** Lo que firma la cookie. */
+interface SessionPayload {
+  /** id del usuario, no el nombre: si se borra una cuenta y se crea otra con
+   *  el mismo nombre, la cookie vieja no le sirve a la nueva. */
+  uid: number;
+  /** Se compara con `admin_users.session_version`. Subirla corta todas las
+   *  sesiones abiertas de esa persona. */
+  v: number;
+  /** Sitio para el que se emitió (host de SITE_URL): una cookie de dev no
+   *  sirve en www aunque compartan AUTH_SECRET. */
+  aud: string;
+  exp: number;
+}
 
 /** mysql2 devuelve DATETIME como `Date`, pero según el driver puede venir string. */
 const toDate = (value: unknown): Date | null => {
@@ -71,36 +90,39 @@ const getSessionSecret = () => requiredEnv('AUTH_SECRET');
 const createSessionSignature = (payload: string) =>
   crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
 
-const encodeSession = (username: string) => {
-  const payload = Buffer.from(
-    JSON.stringify({
-      username,
-      expiresAt: Date.now() + SESSION_MAX_AGE * 1000,
-    })
+const encodeSession = (payload: Omit<SessionPayload, 'exp'>) => {
+  const body = Buffer.from(
+    JSON.stringify({ ...payload, exp: Date.now() + SESSION_MAX_AGE * 1000 })
   ).toString('base64url');
 
-  return `${payload}.${createSessionSignature(payload)}`;
+  return `${body}.${createSessionSignature(body)}`;
+};
+
+/** Comparación en tiempo constante: `!==` corta en el primer carácter distinto
+ *  y deja medir cuánto de la firma se acertó. */
+const signatureMatches = (payload: string, signature: string) => {
+  const expected = Buffer.from(createSessionSignature(payload), 'hex');
+  const received = Buffer.from(signature, 'hex');
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 };
 
 /**
- * La cookie solo dice quién sos y hasta cuándo. El rol y las secciones NO van
- * acá: se leen de MySQL en cada request del panel, así sacarle el acceso a
- * alguien tiene efecto al instante y no dentro de ocho horas.
+ * La cookie solo dice quién sos, para qué sitio y hasta cuándo. El rol y las
+ * secciones NO van acá: se leen de MySQL en cada request del panel, así
+ * sacarle el acceso a alguien tiene efecto al instante.
  */
-const decodeSession = (value?: string) => {
+const decodeSession = (value: string | undefined, audience: string): SessionPayload | null => {
   if (!value) return null;
 
   const [payload, signature] = value.split('.');
-  if (!payload || !signature) return null;
-  if (createSessionSignature(payload) !== signature) return null;
+  if (!payload || !signature || !/^[0-9a-f]+$/.test(signature)) return null;
+  if (!signatureMatches(payload, signature)) return null;
 
   try {
-    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as {
-      username: string;
-      expiresAt: number;
-    };
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as SessionPayload;
 
-    if (!parsed.username || parsed.expiresAt < Date.now()) return null;
+    if (!Number.isInteger(parsed.uid) || !Number.isInteger(parsed.v)) return null;
+    if (parsed.aud !== audience || !(parsed.exp > Date.now())) return null;
     return parsed;
   } catch {
     return null;
@@ -143,6 +165,13 @@ export const ensureAdminSchema = async () => {
   // accesos y no tener forma de ver cuáles quedaron sin estrenar.
   if (!(await hasColumn(db, 'admin_users', 'last_login_at'))) {
     await db.execute(`ALTER TABLE admin_users ADD COLUMN last_login_at DATETIME NULL`);
+  }
+
+  // Versión de sesión: subirla invalida todas las cookies emitidas antes.
+  if (!(await hasColumn(db, 'admin_users', 'session_version'))) {
+    await db.execute(
+      `ALTER TABLE admin_users ADD COLUMN session_version INT NOT NULL DEFAULT 0`
+    );
   }
 
   // Qué puede tocar cada editor. Un admin no necesita filas acá: llega a todo.
@@ -206,21 +235,44 @@ const readSections = async (db: mysql.Pool, userId: number) => {
   return rows.map((row) => String(row.section_key));
 };
 
+const USER_COLUMNS = 'id, username, email, password_hash, role, session_version';
+
 /** Busca por usuario o por email, que son las dos formas de entrar. */
 const findAdminUser = async (identifier: string) => {
   await ensureAdminSchema();
 
   const [rows] = await getPool().execute<mysql.RowDataPacket[] & AdminUserRow[]>(
-    'SELECT id, username, email, password_hash, role FROM admin_users WHERE username = ? OR email = ? LIMIT 1',
+    `SELECT ${USER_COLUMNS} FROM admin_users WHERE username = ? OR email = ? LIMIT 1`,
     [identifier, identifier]
   );
 
   return rows[0] ?? null;
 };
 
+const findAdminUserById = async (id: number) => {
+  await ensureAdminSchema();
+
+  const [rows] = await getPool().execute<mysql.RowDataPacket[] & AdminUserRow[]>(
+    `SELECT ${USER_COLUMNS} FROM admin_users WHERE id = ? LIMIT 1`,
+    [id]
+  );
+
+  return rows[0] ?? null;
+};
+
+/**
+ * Hash de relleno para cuando el usuario no existe: bcrypt tarda lo mismo y
+ * no se puede averiguar qué cuentas existen midiendo el tiempo de respuesta.
+ */
+let dummyHash: Promise<string> | null = null;
+const getDummyHash = () => (dummyHash ??= bcrypt.hash(crypto.randomBytes(16).toString('hex'), 10));
+
 export const authenticateAdmin = async (identifier: string, password: string) => {
   const user = await findAdminUser(identifier);
-  if (!user) return null;
+  if (!user) {
+    await bcrypt.compare(password, await getDummyHash());
+    return null;
+  }
 
   const matches = await bcrypt.compare(password, user.password_hash);
   if (!matches) return null;
@@ -237,7 +289,17 @@ export const authenticateAdmin = async (identifier: string, password: string) =>
     username: user.username,
     email: user.email,
     role: user.role === 'admin' ? ('admin' as const) : ('editor' as const),
+    sessionVersion: Number(user.session_version ?? 0),
   };
+};
+
+/** Corta todas las sesiones abiertas de una persona. */
+export const revokeSessions = async (userId: number) => {
+  await ensureAdminSchema();
+  await getPool().execute(
+    'UPDATE admin_users SET session_version = session_version + 1 WHERE id = ?',
+    [userId]
+  );
 };
 
 /**
@@ -246,23 +308,25 @@ export const authenticateAdmin = async (identifier: string, password: string) =>
  * ajeno no tiene que poder quedarse con la cuenta.
  */
 export const changeOwnPassword = async (
-  username: string,
+  userId: number,
   currentPassword: string,
   newPassword: string
 ) => {
-  const user = await findAdminUser(username);
-  if (!user) return 'not-found' as const;
+  const user = await findAdminUserById(userId);
+  if (!user) return { result: 'not-found' as const };
 
   const matches = await bcrypt.compare(currentPassword, user.password_hash);
-  if (!matches) return 'wrong-password' as const;
+  if (!matches) return { result: 'wrong-password' as const };
 
   const passwordHash = await bcrypt.hash(newPassword, 10);
-  await getPool().execute('UPDATE admin_users SET password_hash = ? WHERE id = ?', [
-    passwordHash,
-    user.id,
-  ]);
+  // Cambiar la contraseña corta las demás sesiones (un teléfono olvidado, por
+  // ejemplo). Quien la cambió recibe una cookie nueva con la versión nueva.
+  await getPool().execute(
+    'UPDATE admin_users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?',
+    [passwordHash, user.id]
+  );
 
-  return 'ok' as const;
+  return { result: 'ok' as const, sessionVersion: Number(user.session_version ?? 0) + 1 };
 };
 
 export interface AdminUser {
@@ -338,12 +402,22 @@ export const updateAdminUser = async (
   await ensureAdminSchema();
 
   const db = getPool();
+  const [rows] = await db.execute<mysql.RowDataPacket[]>(
+    'SELECT role FROM admin_users WHERE id = ? LIMIT 1',
+    [userId]
+  );
+  const roleChanged = rows[0] && rows[0].role !== input.role;
+
   await db.execute('UPDATE admin_users SET role = ? WHERE id = ?', [input.role, userId]);
 
   if (input.password) {
     const passwordHash = await bcrypt.hash(input.password, 10);
     await db.execute('UPDATE admin_users SET password_hash = ? WHERE id = ?', [passwordHash, userId]);
   }
+
+  // Un reseteo de contraseña o un cambio de rol cortan las sesiones abiertas:
+  // si la contraseña se filtró, la sesión de quien la usó también se cae.
+  if (input.password || roleChanged) await revokeSessions(userId);
 
   // Las secciones se guardan también para un admin, aunque no las use: llega a
   // todo igual (`loadAdminSession` le devuelve `[]`). Antes se borraban, y si
@@ -368,41 +442,45 @@ export const countAdmins = async () => {
   return Number(rows[0]?.total ?? 0);
 };
 
-export const getAdminSessionCookie = () => SESSION_COOKIE;
+/** Nombre de la cookie según el pedido: `__Host-` sólo existe en https. */
+export const getAdminSessionCookie = (url: URL) =>
+  url.protocol === 'https:' ? SECURE_SESSION_COOKIE : SESSION_COOKIE;
 
-export const createAdminSessionValue = (username: string) => encodeSession(username);
+export const ADMIN_SESSION_MAX_AGE = SESSION_MAX_AGE;
 
-/** Chequeo barato de firma y vencimiento. No dice nada de permisos. */
-export const verifyAdminSessionValue = (value?: string) => decodeSession(value);
+export const createAdminSessionValue = (
+  user: { id: number; sessionVersion: number },
+  audience: string
+) => encodeSession({ uid: user.id, v: user.sessionVersion, aud: audience });
+
+/** Chequeo barato de firma, sitio y vencimiento. No dice nada de permisos. */
+export const verifyAdminSessionValue = (value: string | undefined, audience: string) =>
+  decodeSession(value, audience);
 
 /**
  * Sesión completa para las rutas del panel: valida la cookie y trae rol y
- * secciones de la base. Devuelve null si el usuario ya no existe, con lo cual
- * borrar una cuenta también corta su sesión abierta.
+ * secciones de la base. Devuelve null si el usuario ya no existe o si sus
+ * sesiones se revocaron (cerró sesión, cambió la contraseña, le cambiaron el rol).
  */
-export const loadAdminSession = async (value?: string): Promise<AdminSession | null> => {
-  const decoded = decodeSession(value);
+export const loadAdminSession = async (
+  value: string | undefined,
+  audience: string
+): Promise<AdminSession | null> => {
+  const decoded = decodeSession(value, audience);
   if (!decoded) return null;
 
   try {
-    await ensureAdminSchema();
-
-    const db = getPool();
-    const [rows] = await db.execute<mysql.RowDataPacket[] & AdminUserRow[]>(
-      'SELECT id, username, email, password_hash, role FROM admin_users WHERE username = ? LIMIT 1',
-      [decoded.username]
-    );
-
-    const user = rows[0];
-    if (!user) return null;
+    const user = await findAdminUserById(decoded.uid);
+    if (!user || Number(user.session_version ?? 0) !== decoded.v) return null;
 
     const role = user.role === 'admin' ? ('admin' as const) : ('editor' as const);
 
     return {
+      userId: user.id,
       username: user.username,
       role,
-      sections: role === 'admin' ? [] : await readSections(db, user.id),
-      expiresAt: decoded.expiresAt,
+      sections: role === 'admin' ? [] : await readSections(getPool(), user.id),
+      expiresAt: decoded.exp,
     };
   } catch (error) {
     // Si MySQL no responde no se puede saber qué permisos tiene: se cierra.

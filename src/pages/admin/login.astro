@@ -8,12 +8,12 @@
 // integración en todas las páginas).
 import '../../styles/tailwind.css';
 const error = Astro.url.searchParams.get('error');
+// Mensajes genéricos a propósito: el detalle técnico (variables, MySQL) queda
+// en el log del servidor y no se le muestra a quien no inició sesión.
 const errorMessages: Record<string, string> = {
   '1': 'El usuario o la contraseña no coinciden. Revisalos e intentá de nuevo.',
-  env: 'Falta una variable de entorno del admin o MySQL.',
-  'db-auth': 'MySQL rechazó el usuario o la contraseña configurada.',
-  'db-connection': 'No se pudo conectar al host de MySQL configurado.',
-  server: 'Hubo un error del servidor al ingresar. Revisá la consola del servidor.',
+  bloqueado: 'Demasiados intentos. Esperá 15 minutos y probá de nuevo.',
+  server: 'No se pudo ingresar en este momento. Probá de nuevo en un rato.',
 };
 const errorMessage = error ? errorMessages[error] || errorMessages.server : null;
 ---

@@ -8,6 +8,9 @@ import { HREF_INVALIDO, safeHref } from '../../../lib/safe-url';
 
 const PATH = '/admin/anuncios';
 
+/** El ítem que se quería tocar ya no está en la lista. */
+class ItemGone extends Error {}
+
 const readText = (form: FormData, field: string) => String(form.get(field) ?? '').trim();
 
 export const POST: APIRoute = async (context) => {
@@ -19,7 +22,6 @@ export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   // Sin `accion` es "guardar": así lo mandaban los formularios anteriores.
   const action = readText(form, 'accion') || 'guardar';
-  const current = await announcementsCollection.read();
 
   const eyebrow = readText(form, 'eyebrow');
   const title = readText(form, 'title');
@@ -57,26 +59,40 @@ export const POST: APIRoute = async (context) => {
   }
 
   const index = Number(readText(form, 'indice'));
-  if (!Number.isInteger(index) || index < 0 || index >= current.length) {
-    return backTo(PATH, { error: 'Ese anuncio ya no existe.' });
-  }
+  const GONE = { error: 'Ese anuncio ya no existe.' };
+  if (!Number.isInteger(index) || index < 0) return backTo(PATH, GONE);
+
+  // El índice se valida DENTRO de `update`, contra la lista que se va a
+  // escribir: validarlo antes, con otra lectura, dejaba que dos pedidos
+  // simultáneos (borrar y subir el último) guardaran un `null` en el JSON.
+  const exists = (items: unknown[]) => index < items.length;
 
   if (action === 'borrar') {
-    await announcementsCollection.update(
-      (items) => items.filter((_, itemIndex) => itemIndex !== index),
-      session.username
-    );
+    try {
+      await announcementsCollection.update((items) => {
+        if (!exists(items)) throw new ItemGone();
+        return items.filter((_, itemIndex) => itemIndex !== index);
+      }, session.username);
+    } catch (error) {
+      if (error instanceof ItemGone) return backTo(PATH, GONE);
+      throw error;
+    }
     scheduleOrphanSweep();
     return backTo(PATH, { ok: 'Se borró el anuncio.' });
   }
 
   if (action === 'subir') {
-    if (index > 0) {
+    try {
       await announcementsCollection.update((items) => {
+        if (!exists(items)) throw new ItemGone();
+        if (index === 0) return items;
         const next = [...items];
         [next[index - 1], next[index]] = [next[index], next[index - 1]];
         return next;
       }, session.username);
+    } catch (error) {
+      if (error instanceof ItemGone) return backTo(PATH, GONE);
+      throw error;
     }
     return backTo(PATH, { ok: 'Se cambió el orden.' });
   }
@@ -89,7 +105,7 @@ export const POST: APIRoute = async (context) => {
     return backTo(PATH, { error: 'Faltan datos. Todos los campos de texto son obligatorios.' });
   }
 
-  let image = current[index].image;
+  let image: string | undefined;
   const uploaded = form.get('image');
   if (uploaded instanceof File && uploaded.size > 0) {
     try {
@@ -100,13 +116,19 @@ export const POST: APIRoute = async (context) => {
     }
   }
 
-  await announcementsCollection.update(
-    (items) =>
-      items.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, eyebrow, title, description, href, image, alt: title, endDate } : item
-      ),
-    session.username
-  );
+  try {
+    await announcementsCollection.update((items) => {
+      if (!exists(items)) throw new ItemGone();
+      return items.map((item, itemIndex) =>
+        itemIndex === index
+          ? { ...item, eyebrow, title, description, href, image: image ?? item.image, alt: title, endDate }
+          : item
+      );
+    }, session.username);
+  } catch (error) {
+    if (error instanceof ItemGone) return backTo(PATH, GONE);
+    throw error;
+  }
 
   scheduleOrphanSweep();
   return backTo(PATH, { ok: 'Se guardó. Ya se ve en el inicio.' });

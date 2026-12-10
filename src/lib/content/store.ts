@@ -103,11 +103,20 @@ export const createCollection = <T>({ name, seed }: CollectionOptions<T>): Colle
 
     try {
       const raw = await fs.readFile(target, 'utf-8');
-      const parsed = JSON.parse(raw) as T[];
+      const parsed = JSON.parse(raw) as unknown;
       if (!Array.isArray(parsed)) throw new Error('El archivo no contiene una lista');
 
-      cache = { mtimeMs: stats.mtimeMs, items: parsed };
-      return parsed;
+      // Un `null` u otro valor suelto (de un guardado viejo a medias) rompía
+      // el inicio y todo el panel. Se descarta y el resto sigue andando.
+      const items = parsed.filter(
+        (item): item is T => typeof item === 'object' && item !== null && !Array.isArray(item)
+      );
+      if (items.length !== parsed.length) {
+        console.warn(`[content] ${fileName}: se descartaron ${parsed.length - items.length} elementos inválidos.`);
+      }
+
+      cache = { mtimeMs: stats.mtimeMs, items };
+      return items;
     } catch (error) {
       // Archivo corrupto o ilegible: el sitio sigue en pie con lo último bueno
       // que tengamos, o con el contenido original. Nunca se cae por esto.

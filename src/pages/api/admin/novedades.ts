@@ -37,9 +37,15 @@ export const POST: APIRoute = async (context) => {
   const id = readText(form, 'id');
   const index = notices.findIndex((notice) => notice.id === id);
 
-  const save = async (next: MinistryNotice[]) => {
+  /**
+   * Aplica el cambio sobre las novedades que hay AL MOMENTO de escribir, no
+   * sobre las leídas al principio del pedido: así dos ediciones simultáneas
+   * del mismo ministerio no se pisan.
+   */
+  const save = async (change: (current: MinistryNotice[]) => MinistryNotice[]) => {
     await ministriesCollection.update(
-      (items) => items.map((item) => (item.slug === slug ? withNotices(item, next) : item)),
+      (items) =>
+        items.map((item) => (item.slug === slug ? withNotices(item, change(noticesOf(item))) : item)),
       session.username,
     );
     scheduleOrphanSweep();
@@ -48,14 +54,16 @@ export const POST: APIRoute = async (context) => {
   if (action === 'borrar' || action === 'subir') {
     if (index === -1) return backTo(back, { error: 'Esa novedad ya no existe.' });
     if (action === 'borrar') {
-      await save(notices.filter((notice) => notice.id !== id));
+      await save((current) => current.filter((notice) => notice.id !== id));
       return backTo(back, { ok: 'Se borró la novedad.' });
     }
-    if (index > 0) {
-      const next = [...notices];
-      [next[index - 1], next[index]] = [next[index], next[index - 1]];
-      await save(next);
-    }
+    await save((current) => {
+      const at = current.findIndex((notice) => notice.id === id);
+      if (at <= 0) return current;
+      const next = [...current];
+      [next[at - 1], next[at]] = [next[at], next[at - 1]];
+      return next;
+    });
     return backTo(back, { ok: 'Se cambió el orden.' });
   }
 
@@ -94,10 +102,10 @@ export const POST: APIRoute = async (context) => {
 
   if (action === 'crear') {
     // La nueva va primero: es la más reciente.
-    await save([notice, ...notices]);
+    await save((current) => [notice, ...current]);
     return backTo(back, { ok: `Se publicó la novedad de ${ministry.name}.` });
   }
 
-  await save(notices.map((item) => (item.id === id ? notice : item)));
+  await save((current) => current.map((item) => (item.id === id ? notice : item)));
   return backTo(back, { ok: 'Se guardó la novedad.' });
 };

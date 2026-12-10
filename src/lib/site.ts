@@ -24,3 +24,13 @@ export const isIndexable = (requestUrl: URL) => {
   const host = new URL(siteUrl(requestUrl)).hostname;
   return host === 'www.corazondefuego.com' || host === 'corazondefuego.com';
 };
+
+/** Sitio para el que vale una sesión del panel (host de SITE_URL). */
+export const sessionAudience = (requestUrl: URL) => new URL(siteUrl(requestUrl)).host;
+
+/** Dominios desde donde se aceptan formularios del panel en este servidor.
+ *  En producción no se aceptan localhost ni 127.0.0.1. */
+export const allowedFormHosts = (requestUrl: URL) =>
+  isIndexable(requestUrl)
+    ? KNOWN_HOSTS.filter((host) => host !== 'localhost' && host !== '127.0.0.1')
+    : KNOWN_HOSTS;

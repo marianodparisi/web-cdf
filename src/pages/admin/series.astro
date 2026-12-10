@@ -86,7 +86,7 @@ const incompleta = (item: (typeof series)[number]) => !item.image || !item.href;
                 <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-modal-open={`serie-${index}`}>
                   <span class="material-symbols-outlined">edit</span><span class="adm-hide-sm">Editar</span>
                 </button>
-                <form method="POST" action="/api/admin/series" data-confirm={`¿Borrar "${item.title}"?`} onsubmit="return confirm(this.dataset.confirm)">
+                <form method="POST" action="/api/admin/series" data-confirm={`¿Borrar "${item.title}"?`}>
                   <input type="hidden" name="accion" value="borrar" />
                   <input type="hidden" name="indice" value={String(index)} />
                   <button type="submit" class="adm-icon-btn adm-icon-btn--danger" title="Borrar" aria-label={`Borrar ${item.title}`}>
@@ -158,7 +158,6 @@ const incompleta = (item: (typeof series)[number]) => !item.image || !item.href;
               value="borrar"
               formnovalidate
               data-confirm="¿Borrar la serie actual?"
-              onclick="return confirm(this.dataset.confirm)"
               class="adm-btn adm-btn--danger adm-modal__left"
             >
               <span class="material-symbols-outlined">delete</span> Borrar

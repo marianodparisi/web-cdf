@@ -75,7 +75,7 @@ const announcements = await getAnnouncements();
             <button type="button" class="adm-btn adm-btn--ghost adm-btn--sm" data-modal-open={`anuncio-${index}`}>
               <span class="material-symbols-outlined">edit</span><span class="adm-hide-sm">Editar</span>
             </button>
-            <form method="POST" action="/api/admin/anuncios" data-confirm={`¿Borrar "${item.title}"?`} onsubmit="return confirm(this.dataset.confirm)">
+            <form method="POST" action="/api/admin/anuncios" data-confirm={`¿Borrar "${item.title}"?`}>
               <input type="hidden" name="accion" value="borrar" />
               <input type="hidden" name="indice" value={String(index)} />
               <button type="submit" class="adm-icon-btn adm-icon-btn--danger" title="Borrar" aria-label={`Borrar ${item.title}`}>

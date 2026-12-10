@@ -8,6 +8,10 @@ import { HREF_INVALIDO, safeHref } from '../../../lib/safe-url';
 
 const PATH = '/admin/series';
 
+/** El ítem que se quería tocar ya no está en la lista. */
+class ItemGone extends Error {}
+const GONE = { error: 'Esa serie ya no existe.' };
+
 const readText = (form: FormData, field: string) => String(form.get(field) ?? '').trim();
 
 /** La etiqueta va atada a la posición: la primera es la actual. */
@@ -60,17 +64,22 @@ export const POST: APIRoute = async (context) => {
   }
 
   const index = Number(readText(form, 'indice'));
-  const current = await seriesCollection.read();
+  if (!Number.isInteger(index) || index < 0) return backTo(PATH, GONE);
 
-  if (!Number.isInteger(index) || index < 0 || index >= current.length) {
-    return backTo(PATH, { error: 'Esa serie ya no existe.' });
-  }
+  // Índices validados DENTRO de `update`, contra la lista que se escribe (ver
+  // anuncios.ts): dos pedidos simultáneos ya no pueden dejar un `null`.
+  const exists = (items: unknown[]) => index < items.length;
 
   if (action === 'borrar') {
-    await seriesCollection.update(
-      (items) => relabel(items.filter((_, itemIndex) => itemIndex !== index)),
-      session.username
-    );
+    try {
+      await seriesCollection.update((items) => {
+        if (!exists(items)) throw new ItemGone();
+        return relabel(items.filter((_, itemIndex) => itemIndex !== index));
+      }, session.username);
+    } catch (error) {
+      if (error instanceof ItemGone) return backTo(PATH, GONE);
+      throw error;
+    }
 
     scheduleOrphanSweep();
     return backTo(PATH, { ok: 'Se borró.' });
@@ -79,12 +88,18 @@ export const POST: APIRoute = async (context) => {
   // Flechas: sube o baja un lugar. La primera es la que se ve en el inicio.
   if (action === 'mover') {
     const target = readText(form, 'direccion') === 'arriba' ? index - 1 : index + 1;
-    if (target < 0 || target >= current.length) return backTo(PATH, {});
-    await seriesCollection.update((items) => {
-      const next = [...items];
-      [next[index], next[target]] = [next[target], next[index]];
-      return relabel(next);
-    }, session.username);
+    try {
+      await seriesCollection.update((items) => {
+        if (!exists(items)) throw new ItemGone();
+        if (target < 0 || target >= items.length) return items;
+        const next = [...items];
+        [next[index], next[target]] = [next[target], next[index]];
+        return relabel(next);
+      }, session.username);
+    } catch (error) {
+      if (error instanceof ItemGone) return backTo(PATH, GONE);
+      throw error;
+    }
     return backTo(PATH, { ok: target === 0 ? 'Listo: ahora es la que se ve en el inicio.' : 'Se cambió el orden.' });
   }
 
@@ -102,45 +117,44 @@ export const POST: APIRoute = async (context) => {
   }
   if (!safeHref(href)) return backTo(PATH, { error: HREF_INVALIDO });
 
-  const saveImage = async (field: string, fallback?: string) => {
+  const saveImage = async (field: string) => {
     const uploaded = form.get(field);
-    if (!(uploaded instanceof File) || uploaded.size === 0) return fallback;
+    if (!(uploaded instanceof File) || uploaded.size === 0) return undefined;
     return saveUploadedImage(uploaded);
   };
 
   let image: string | undefined;
   let mobileImage: string | undefined;
   try {
-    image = await saveImage('image', current[index].image);
-    mobileImage = await saveImage('mobileImage', current[index].mobileImage);
+    image = await saveImage('image');
+    mobileImage = await saveImage('mobileImage');
   } catch (error) {
     const message = error instanceof UploadError ? error.message : 'No se pudo guardar la imagen.';
     return backTo(PATH, { error: message });
   }
 
-  if (!image) {
-    return backTo(PATH, { error: 'Falta la portada de la serie.' });
-  }
+  class MissingCover extends Error {}
 
-  await seriesCollection.update(
-    (items) =>
-      items.map((item, itemIndex) => {
+  try {
+    await seriesCollection.update((items) => {
+      if (!exists(items)) throw new ItemGone();
+
+      return items.map((item, itemIndex) => {
         if (itemIndex !== index) return item;
 
-        const updated: SermonSeries = {
-          ...item,
-          title,
-          subtitle,
-          description,
-          href,
-          image,
-        };
+        const cover = image ?? item.image;
+        if (!cover) throw new MissingCover();
 
+        const updated: SermonSeries = { ...item, title, subtitle, description, href, image: cover };
         if (mobileImage) updated.mobileImage = mobileImage;
         return updated;
-      }),
-    session.username
-  );
+      });
+    }, session.username);
+  } catch (error) {
+    if (error instanceof ItemGone) return backTo(PATH, GONE);
+    if (error instanceof MissingCover) return backTo(PATH, { error: 'Falta la portada de la serie.' });
+    throw error;
+  }
 
   scheduleOrphanSweep();
   return backTo(PATH, { ok: 'Se guardó. Ya se ve en el inicio.' });

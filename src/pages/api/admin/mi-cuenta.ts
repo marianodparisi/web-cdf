@@ -1,5 +1,11 @@
 import type { APIRoute } from 'astro';
-import { changeOwnPassword } from '../../../lib/admin-auth';
+import {
+  ADMIN_SESSION_MAX_AGE,
+  changeOwnPassword,
+  createAdminSessionValue,
+  getAdminSessionCookie,
+} from '../../../lib/admin-auth';
+import { sessionAudience } from '../../../lib/site';
 import { backTo, getSession } from '../../../lib/admin-guard';
 
 const PATH = '/admin/mi-cuenta';
@@ -31,17 +37,31 @@ export const POST: APIRoute = async (context) => {
   }
 
   try {
-    const result = await changeOwnPassword(session.username, current, next);
+    const outcome = await changeOwnPassword(session.userId, current, next);
 
-    if (result === 'wrong-password') {
+    if (outcome.result === 'wrong-password') {
       return backTo(PATH, { error: 'La contraseña de ahora no es correcta.' });
     }
 
-    if (result === 'not-found') {
+    if (outcome.result === 'not-found') {
       return backTo('/admin', { error: 'Tu cuenta ya no está disponible.' });
     }
 
-    return backTo(PATH, { ok: 'Listo, ya tenés una contraseña nueva. Usala la próxima vez que entres.' });
+    // Las demás sesiones se cortaron; esta sigue con una cookie nueva.
+    const { url } = context;
+    context.cookies.set(
+      getAdminSessionCookie(url),
+      createAdminSessionValue({ id: session.userId, sessionVersion: outcome.sessionVersion }, sessionAudience(url)),
+      {
+        path: '/',
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: url.protocol === 'https:',
+        maxAge: ADMIN_SESSION_MAX_AGE,
+      }
+    );
+
+    return backTo(PATH, { ok: 'Listo, ya tenés una contraseña nueva. Se cerraron tus sesiones en otros dispositivos.' });
   } catch (error) {
     console.error('[admin] error cambiando la contraseña propia:', error);
     return backTo(PATH, { error: 'Hubo un problema al guardar. Revisá la conexión con la base.' });

@@ -159,7 +159,7 @@ const hue = [...session.username].reduce((sum, c) => sum + c.charCodeAt(0), 0) %
           </a>
           <div class="adm-side__actions">
             <a href="/" target="_blank" rel="noopener"><span class="material-symbols-outlined">open_in_new</span> Ver el sitio</a>
-            <a href="/api/admin/logout"><span class="material-symbols-outlined">logout</span> Salir</a>
+            <form method="post" action="/api/admin/logout" class="adm-logout"><button type="submit"><span class="material-symbols-outlined">logout</span> Salir</button></form>
           </div>
         </div>
       </aside>
@@ -241,6 +241,18 @@ const hue = [...session.username].reduce((sum, c) => sum + c.charCodeAt(0), 0) %
     )}
 
     <script>
+      // Confirmaciones antes de borrar. Antes eran `onclick="return confirm(…)"`
+      // inline, que la Content-Security-Policy bloquea: ahora se leen de
+      // `data-confirm`, en el formulario o en el botón que lo envía.
+      document.addEventListener('click', (event) => {
+        const button = (event.target as Element | null)?.closest<HTMLElement>('button[data-confirm]');
+        if (button && !confirm(button.dataset.confirm ?? '')) event.preventDefault();
+      });
+      document.addEventListener('submit', (event) => {
+        const form = event.target as HTMLFormElement;
+        if (form.dataset.confirm && !confirm(form.dataset.confirm)) event.preventDefault();
+      });
+
       // Menú en celular
       const menuButton = document.querySelector<HTMLButtonElement>('[data-adm-menu]');
       menuButton?.addEventListener('click', () => {

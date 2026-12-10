@@ -17,6 +17,7 @@ import NocheHero from '../../components/noche/NocheHero.astro';
 import NocheCta from '../../components/noche/NocheCta.astro';
 import { getMinistries } from '../../lib/content/collections';
 import { anexos } from '../../data/anexos';
+import { instagramHref } from '../../lib/content/ministry-details';
 
 const { slug } = Astro.params;
 const ministries = await getMinistries();
@@ -178,8 +179,8 @@ const lines = nameWords.length > 1 ? [nameWords.slice(0, -1).join(' '), nameWord
         text="Vení a conocernos o escribinos y te contamos cómo empezar."
       >
         <a class="lz-btn" href={whatsappHref} target="_blank" rel="noopener noreferrer">Escribinos</a>
-        {ministry.instagram && (
-          <a class="lz-btn lz-btn--ghost" href={ministry.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        {instagramHref(ministry.instagram) && (
+          <a class="lz-btn lz-btn--ghost" href={instagramHref(ministry.instagram)} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
         )}
       </NocheCta>
     </div>

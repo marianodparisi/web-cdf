@@ -94,8 +94,11 @@
 .adm-user__name { display: block; font-size: 0.88rem; font-weight: 700; color: #fff; }
 .adm-user__role { display: block; font-size: 0.72rem; color: var(--side-mute); }
 .adm-side__actions { display: flex; gap: 6px; }
-.adm-side__actions a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px solid var(--side-line); border-radius: 10px; color: var(--side-text); font-size: 0.78rem; font-weight: 600; text-decoration: none; }
-.adm-side__actions a:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+.adm-side__actions a,
+.adm-side__actions button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px solid var(--side-line); border-radius: 10px; background: none; color: var(--side-text); font: inherit; font-size: 0.78rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.adm-side__actions .adm-logout { flex: 1; display: flex; margin: 0; }
+.adm-side__actions a:hover,
+.adm-side__actions button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
 .adm-side__actions .material-symbols-outlined { font-size: 16px; }
 
 /* Avatar con iniciales: el color sale del nombre, así cada persona tiene el suyo */

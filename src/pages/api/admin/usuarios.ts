@@ -7,6 +7,7 @@ import {
   updateAdminUser,
 } from '../../../lib/admin-auth';
 import { backTo, getSession } from '../../../lib/admin-guard';
+import { getSectionCatalog } from '../../../lib/content/sections';
 
 const PATH = '/admin/usuarios';
 
@@ -21,7 +22,9 @@ export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   const action = readText(form, 'accion');
   const role = form.get('role') === 'admin' ? ('admin' as const) : ('editor' as const);
-  const sections = form.getAll('sections').map(String);
+  // Sólo secciones que existen: el formulario no alcanza como control.
+  const validSections = new Set((await getSectionCatalog()).map((section) => section.key));
+  const sections = [...new Set(form.getAll('sections').map(String))].filter((key) => validSections.has(key));
 
   try {
     if (action === 'crear') {

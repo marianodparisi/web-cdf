@@ -109,7 +109,7 @@ const isTestimonio = post?.type === 'Testimonio';
       method="POST"
       action="/api/admin/devocionales"
       class="adm-danger-zone"
-      onsubmit="return confirm('¿Seguro que querés borrarlo? No se puede deshacer desde el panel.')"
+      data-confirm="¿Seguro que querés borrarlo? No se puede deshacer desde el panel."
     >
       <input type="hidden" name="accion" value="borrar" />
       <input type="hidden" name="slug" value={post.slug} />

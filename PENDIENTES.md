@@ -32,7 +32,7 @@ El informe completo (fuera del repo) está en `C:\Users\Streaming\security-audit
 
 ### Prioridad media
 
-- [ ] **La sesión no se revoca.**
+- [x] **La sesión no se revoca.**
   - **Dónde:** la cookie firma sólo `{username, expiresAt}` (`src/lib/admin-auth.ts:78-87`), y `loadAdminSession` busca por username (`:395`).
   - **Consecuencias:**
     - Cerrar sesión, cambiar la contraseña o que un admin la resetee no corta las otras sesiones abiertas (duran hasta 8 h).
@@ -42,12 +42,12 @@ El informe completo (fuera del repo) está en `C:\Users\Streaming\security-audit
     - Comparar las dos en `loadAdminSession`.
     - Subir la versión al cerrar sesión, al cambiar o resetear la contraseña, al cambiar el rol y al borrar el usuario.
     - Buscar por `id`.
-- [ ] **Sesión no atada al entorno (dev vs. www).**
+- [x] **Sesión no atada al entorno (dev vs. www).**
   - **Problema:** el token no dice de qué sitio es. Si dev y prod comparten `AUTH_SECRET` y usan bases distintas, una cookie de dev sirve en www.
   - **Arreglo:**
     - Agregar al payload un `aud` con el host de `SITE_URL` y verificarlo.
     - **Usar un `AUTH_SECRET` distinto en cada app de Hostinger.** Se puede comparar si son iguales mirando el hash, sin mostrar los valores.
-- [ ] **Carrera al reordenar o borrar anuncios.**
+- [x] **Carrera al reordenar o borrar anuncios.**
   - **Dónde:** `src/pages/api/admin/anuncios.ts:21,57` valida el índice contra una lectura hecha *fuera* de la cola de escritura y lo aplica *dentro* (`:63,:74`).
   - **Riesgo:** con dos pedidos simultáneos (borrar y subir el último) se puede guardar un `null`. Eso rompe el inicio (`index.astro:69`) y **todo el panel** (`AdminLayout.astro:42`) hasta arreglar el JSON a mano.
   - El mismo patrón está en `series.ts:83` ("mover") y en el guardar/borrar posicional de anuncios y series.
@@ -57,22 +57,22 @@ El informe completo (fuera del repo) está en `C:\Users\Streaming\security-audit
 ### Endurecimiento (no son vulnerabilidades, pero conviene)
 
 Cabeceras y configuración:
-- [ ] Agregar una `Content-Security-Policy` en el middleware. No hay ninguna. Mitiga los dos XSS.
-- [ ] Commitear `package-lock.json` (hoy está en `.gitignore`) y deployar con `npm ci`. Hoy cada deploy instala lo último dentro de los rangos `^`.
-- [ ] Confirmar que el proxy de Hostinger manda `X-Forwarded-Proto: https`, así la cookie sale con `Secure`. Agregar HSTS.
+- [x] Agregar una `Content-Security-Policy` en el middleware. No hay ninguna. Mitiga los dos XSS.
+- [x] Commitear `package-lock.json` (hoy está en `.gitignore`) y deployar con `npm ci`. Hoy cada deploy instala lo último dentro de los rangos `^`. **Hecho el lock; falta que Hostinger use `npm ci`.**
+- [ ] Confirmar que el proxy de Hostinger manda `X-Forwarded-Proto: https`, así la cookie sale con `Secure` y `__Host-`. El HSTS ya se manda cuando el pedido llega como https.
 
 Login y sesión:
-- [ ] Comparar el HMAC con `crypto.timingSafeEqual` (`admin-auth.ts:99`).
-- [ ] En el login, correr bcrypt contra un hash de relleno cuando el usuario no existe. Hoy se puede averiguar qué usuarios existen midiendo el tiempo.
-- [ ] Limitar los intentos de login por IP y por cuenta.
-- [ ] Unificar los errores del login (`env`, `db-auth`, `db-connection`, `server`) en uno genérico para quien no inició sesión.
-- [ ] Hacer que `logout` sea sólo POST. Hoy un GET desde otro sitio te desloguea.
-- [ ] Usar el prefijo `__Host-` en la cookie de sesión.
-- [ ] En el middleware, rechazar `Origin: null`. Evaluar sacar `localhost` y `127.0.0.1` de `KNOWN_HOSTS` en producción.
-- [ ] `changeOwnPassword`: buscar al usuario sólo por username, no por "username o email".
+- [x] Comparar el HMAC con `crypto.timingSafeEqual` (`admin-auth.ts:99`).
+- [x] En el login, correr bcrypt contra un hash de relleno cuando el usuario no existe. Hoy se puede averiguar qué usuarios existen midiendo el tiempo.
+- [x] Limitar los intentos de login por IP y por cuenta.
+- [x] Unificar los errores del login (`env`, `db-auth`, `db-connection`, `server`) en uno genérico para quien no inició sesión.
+- [x] Hacer que `logout` sea sólo POST. Hoy un GET desde otro sitio te desloguea.
+- [x] Usar el prefijo `__Host-` en la cookie de sesión.
+- [x] En el middleware, rechazar `Origin: null`. Evaluar sacar `localhost` y `127.0.0.1` de `KNOWN_HOSTS` en producción.
+- [x] `changeOwnPassword`: buscar al usuario sólo por username, no por "username o email".
 
 Usuarios:
-- [ ] Validar las secciones de `usuarios.ts` contra el catálogo.
+- [x] Validar las secciones de `usuarios.ts` contra el catálogo.
 - [ ] Contemplar la carrera de "último admin" (dos admins degradándose a la vez).
 
 Imágenes:
@@ -80,9 +80,9 @@ Imágenes:
 - [ ] En `resolveUploadPath`, agregar `fs.realpath` (el comentario dice que rechaza symlinks y no lo hace).
 
 Código:
-- [ ] `ministerios/[slug].astro:166`: usar `instagramHref()` en lugar del `href` crudo.
-- [ ] Borrar `src/layouts/BaseLayout.astro`. Parece no usarse y carga GSAP desde un CDN.
-- [ ] `novedades.ts`: armar la lista de novedades dentro del callback de `update()`. Hoy, dos ediciones simultáneas del mismo ministerio pisan una.
+- [x] `ministerios/[slug].astro:166`: usar `instagramHref()` en lugar del `href` crudo.
+- [x] Borrar `src/layouts/BaseLayout.astro`. Parece no usarse y carga GSAP desde un CDN.
+- [x] `novedades.ts`: armar la lista de novedades dentro del callback de `update()`. Hoy, dos ediciones simultáneas del mismo ministerio pisan una.
 
 Revisar a mano:
 - [ ] Confirmar que `.env.example` y `.env.hostinger.example` tienen sólo valores de ejemplo, también en el historial de git.
@@ -91,6 +91,8 @@ Revisar a mano:
 
 - [ ] Páginas públicas hermanas que muestran datos de ministerios: `ministerios/kids.astro`, `ministerios/index.astro`, `anexos/[slug].astro`, `nosotros.astro`, y las tarjetas y el footer de `NocheLayout`.
 - [ ] El patrón `readEnv` en `youtube.ts` y `site.ts`. Se miró de pasada y no expone secretos.
+
+Quedan 4 vulnerabilidades moderadas de `npm audit` (css-what vía svgo, dentro de Astro). Son de herramientas de build, no del servidor, y el arreglo que propone npm baja Astro a la versión 5: se dejan hasta que Astro actualice svgo.
 
 ## 2. Producción
 

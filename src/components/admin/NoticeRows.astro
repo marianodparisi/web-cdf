@@ -87,7 +87,6 @@ const soonClass = (d: number | null) => (d !== null && d <= 3 ? 'adm-pill adm-pi
               title="Borrar"
               aria-label="Borrar"
               data-confirm={`¿Borrar la novedad "${notice.title}"?`}
-              onclick="return confirm(this.dataset.confirm)"
             ><span class="material-symbols-outlined">delete</span></button>
           </form>
         </div>
