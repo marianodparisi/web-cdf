@@ -92,7 +92,7 @@ Revisar a mano:
 - [ ] Páginas públicas hermanas que muestran datos de ministerios: `ministerios/kids.astro`, `ministerios/index.astro`, `anexos/[slug].astro`, `nosotros.astro`, y las tarjetas y el footer de `NocheLayout`.
 - [ ] El patrón `readEnv` en `youtube.ts` y `site.ts`. Se miró de pasada y no expone secretos.
 
-Quedan 4 vulnerabilidades moderadas de `npm audit` (css-what vía svgo, dentro de Astro). Son de herramientas de build, no del servidor, y el arreglo que propone npm baja Astro a la versión 5: se dejan hasta que Astro actualice svgo.
+`npm audit` en 0: las 4 moderadas (css-what y css-select dentro de svgo, que usa Astro) se resolvieron con `overrides` en `package.json`, sin bajar Astro. Sacar el override cuando svgo actualice sus dependencias.
 
 ## 2. Producción
 
