@@ -103,7 +103,7 @@ Revisar a mano:
 
 ## 3. Contenido que tiene que pasar la iglesia
 
-- [ ] Sedes Palito, Rojas, Santos Vega y Villa Minetti (`src/data/anexos.ts`): todo es de ejemplo. Faltan dirección, horarios, años, historia y fotos. Las direcciones actuales son inventadas: "Calle Principal 1234", "Pasaje Esperanza 87", "Ruta de la Fe 56" y "Av. del Encuentro 245".
+- [ ] Sedes Palito, Rojas, Santos Vega y Villa Minetti (`src/data/anexos.ts`): ya muestran la localidad real (Villa Palito y Barrio Santos Vega en La Matanza, Rojas en Buenos Aires, Villa Minetti en Santa Fe). Faltan la calle y número, horarios, años, historia y fotos.
 - [ ] Ramos Mejía: los horarios dicen "reuniones generales" sin hora, mientras que Contacto dice Vie y Sáb 20 hs, Dom 9:30 y 11 hs. Hay que unificar.
 - [ ] Misiones (`src/data/missions.ts`): Mozambique figura como "Próxima" con fecha de octubre de 2025. Hay que actualizarla o pasarla a "Realizada". Las fotos de Mozambique y Salta son de stock.
 - [ ] Evangelismo (`src/data/evangelism.ts`): las fotos de Hospitales y Plazas son de stock.
