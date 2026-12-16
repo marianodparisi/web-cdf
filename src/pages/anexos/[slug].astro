@@ -21,9 +21,9 @@ const fotos = ['/sedes/nosotros1.JPG', '/sedes/nosotros2.JPG', '/sedes/nosotros3
 const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(anexo.addressLines.join(' '))}`;
 ---
 
-<NocheLayout title={`Sede ${anexo.name} · Iglesia Corazón de Fuego`} description={`Sede ${anexo.name} de Corazón de Fuego: ${anexo.subtitle}`} image={anexo.heroImage}>
+<NocheLayout title={`Sede ${anexo.name} · Iglesia Corazón de Fuego`} description={`Sede ${anexo.name} de Corazón de Fuego: ${anexo.subtitle}`} image={anexo.ogImage ?? anexo.heroImage}>
   <div class="lz-tint" style={`--m: ${anexo.color}`}>
-    <NocheHero lines={[anexo.name.toLowerCase()]} kicker="Nuestras sedes" lead={anexo.subtitle} image={anexo.heroImage}>
+    <NocheHero lines={[anexo.name.toLowerCase()]} kicker="Nuestras sedes" lead={anexo.subtitle} image={anexo.heroImage} mobileImage={anexo.heroImageMobile}>
       <a class="lz-btn" href="#llegar">Cómo llegar</a>
       <a class="lz-btn lz-btn--ghost" href="#horarios">Ver horarios</a>
     </NocheHero>
@@ -48,9 +48,25 @@ const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(anexo.
           {anexo.storyParagraphs.map((p) => <p>{p}</p>)}
         </div>
       </div>
-      <div class="lz-wrap" style="margin-top: clamp(56px, 7vw, 96px)">
-        <img class="lz-wide" src={anexo.storyImage} alt={`Sede ${anexo.name}`} loading="lazy" data-r />
-      </div>
+      {anexo.fotos ? (
+        <div class="lz-wrap" style="margin-top: clamp(56px, 7vw, 96px)">
+          <div class="lz-strip" data-r>
+            {anexo.fotos.map((foto) => (
+              <img
+                class={foto.soloDesktop ? 'lz-strip__desk' : undefined}
+                src={foto.src}
+                alt={foto.alt}
+                loading="lazy"
+                style={`--r: ${foto.ratio}`}
+              />
+            ))}
+          </div>
+        </div>
+      ) : anexo.storyImage && (
+        <div class="lz-wrap" style="margin-top: clamp(56px, 7vw, 96px)">
+          <img class="lz-wide" src={anexo.storyImage} alt={`Sede ${anexo.name}`} loading="lazy" data-r />
+        </div>
+      )}
     </section>
 
     <section class="lz-plate lz-statement" id="horarios">
@@ -103,9 +119,13 @@ const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(anexo.
             </a>
           ))}
         </div>
-        <div class="lz-photos" style="margin-top: clamp(56px, 7vw, 96px)" data-r>
-          {fotos.map((src) => <img src={src} alt="" loading="lazy" />)}
-        </div>
+        {/* Las fotos genéricas son de la sede central: una sede con fotos
+            propias no las muestra, para no hacerlas pasar por suyas. */}
+        {!anexo.fotos && (
+          <div class="lz-photos" style="margin-top: clamp(56px, 7vw, 96px)" data-r>
+            {fotos.map((src) => <img src={src} alt="" loading="lazy" />)}
+          </div>
+        )}
       </div>
     </section>
 

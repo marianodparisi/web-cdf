@@ -10,7 +10,18 @@ export interface Anexo {
   name: string;
   subtitle: string;
   heroImage: string;
-  storyImage: string;
+  /** Hero para celular (vertical). Sin esto, el celular usa `heroImage`. */
+  heroImageMobile?: string;
+  /** Imagen para compartir (WhatsApp, redes). Sin esto, `heroImage`. */
+  ogImage?: string;
+  /** Foto ancha de la historia. Se usa sólo si la sede no tiene `fotos`. */
+  storyImage?: string;
+  /**
+   * Fotos reales de la sede, en una tira de alto parejo: cada una ocupa ancho
+   * según su proporción (`ratio` = ancho / alto). `soloDesktop` la esconde en
+   * celular, por ejemplo cuando ya es el hero vertical.
+   */
+  fotos?: { src: string; alt: string; ratio: number; soloDesktop?: boolean }[];
   storyTitle: string;
   storyParagraphs: string[];
   yearsValue: string;
@@ -30,8 +41,14 @@ export const anexos: Anexo[] = [
     slug: 'palito',
     name: 'Villa Palito',
     subtitle: 'Un espacio donde la vida cotidiana y la esperanza se encuentran para caminar en comunidad.',
-    heroImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB908V11_FIakv8e3l1tLYBeF1KgdFnipoOlkTF4ZFjgUq8rK_M9YlMQOrMeAfguPkfGt5MsHrqbCw1mtQmyugn_5HdLrPOgNM8l9YD7ddMmngIK49UOQP0x-6GjzrrMs7nS7rgHHAzc9mj-gb6f8hy110_5sEeHyRw_Tbj0CWVduSOHLWF3A6a_NM_q_ox89Yc96BN3cTKwByl1tyTZPPqK75l55gpKUMl6AnBripRHTH-KzTd_TOrgv60fIBv9nJEivbWkIOURzA',
-    storyImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBfUq8CHRcb6ZNX-xKFKh6QvOXKkK7fACA_SPrcINKk5w5yDa460qCtqP76drLxLO5XwI5olAiSXY7_9gPsyvpVI-2IVer2mQhyWUnZg3Tb66GTtnGwZWWXx-_RKV92tT8KmMvjA4KY8cA2FCgU7hlpmWKyOJuW_iFPuOuZjNIKs1DVGT8lRiVQG3jm5AtzZevAatB62YC4Il1SN8wkNpRGzyH0WFkOkPhMAHR5haFSHy51B9z6OY1VJuS3rvXJ5uYMaJbfUuF5vz4',
+    heroImage: '/sedes/palito/reunion.webp',
+    heroImageMobile: '/sedes/palito/logo-vertical.webp',
+    ogImage: '/sedes/palito/reunion-og.jpg',
+    fotos: [
+      { src: '/sedes/palito/salon.webp', alt: 'El salón de Villa Palito con las sillas listas para la reunión', ratio: 4 / 3 },
+      { src: '/sedes/palito/fachada.webp', alt: 'Cartel de Corazón de Fuego en la fachada de Villa Palito', ratio: 900 / 242 },
+      { src: '/sedes/palito/logo.webp', alt: 'Logo de Corazón de Fuego en la pared de la sede', ratio: 4 / 3, soloDesktop: true },
+    ],
     storyTitle: 'Una obra que avanza con cercanía y perseverancia.',
     storyParagraphs: ['Villa Palito es una sede que sigue creciendo con pasos firmes, sosteniendo una vida comunitaria simple pero profundamente significativa. Aquí, cada encuentro fortalece vínculos y abre nuevas puertas para servir.', 'La sede se fue consolidando como un espacio de referencia para quienes buscan una iglesia cercana, una palabra oportuna y una comunidad que acompaña con constancia en cada temporada.'],
     yearsValue: '3+',

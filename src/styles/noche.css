@@ -810,6 +810,10 @@ p.lz-body { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.55; color: 
 .lz-photos--wide { grid-template-columns: repeat(2, 1fr); }
 .lz-photos--wide img, .lz-photos--wide img:nth-child(3n + 2) { aspect-ratio: 3 / 2; }
 .lz-wide { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; filter: saturate(0.9) brightness(0.88); }
+/* Tira de fotos de una sede: todas del mismo alto y cada una con su
+   proporción (--r = ancho / alto), así un cartel apaisado no se recorta. */
+.lz-strip { display: flex; gap: 4px; }
+.lz-strip img { flex: var(--r) 1 0; min-width: 0; aspect-ratio: var(--r); object-fit: cover; filter: saturate(0.9) brightness(0.88); }
 
 /* ── Escenas alternadas (evangelismo) ───────────────────────────────────── */
 .lz-scenes { display: grid; gap: clamp(56px, 8vw, 120px); }
@@ -1074,6 +1078,10 @@ p.lz-body { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.55; color: 
 
 /* El mapa en celular: la ficha baja y se apoya debajo, en flujo normal */
 @media (max-width: 767px) {
+  /* Tira de fotos de la sede: en celular, una debajo de la otra */
+  .lz-strip { flex-direction: column; }
+  .lz-strip img { flex: none; width: 100%; }
+  .lz-strip__desk { display: none; }
   .lz-mapa__ficha { position: relative; left: auto; top: auto; width: 100%; margin-top: 28px; transform: none; box-shadow: none; }
   .lz-mapa__ficha.is-active { transform: none; }
   .lz-mapa__ficha:not(.is-active) { display: none; }

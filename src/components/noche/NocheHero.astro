@@ -14,13 +14,15 @@ interface Props {
   kicker?: string;
   lead?: string;
   image?: string;
+  /** Foto para celular (hasta 767px). Sin esto, el celular usa `image`. */
+  mobileImage?: string;
   video?: string;
   short?: boolean;
   /** Las dos líneas centradas, sin el corrimiento de la segunda (la 404). */
   centered?: boolean;
 }
 
-const { lines, kicker, lead, image, video, short = false, centered = false }: Props = Astro.props;
+const { lines, kicker, lead, image, mobileImage, video, short = false, centered = false }: Props = Astro.props;
 const [first, ...rest] = lines;
 /* Con nombres largos ("ministerio carcelario") el tamaño máximo tapa media
    pantalla: baja un escalón. */
@@ -32,6 +34,11 @@ const size = Math.max(...lines.map((line) => line.length)) > 9 ? 'lg' : 'xl';
     <video class="lz-phero__media" autoplay muted loop playsinline preload="metadata" poster={image}>
       <source src={video} type="video/mp4" />
     </video>
+  ) : image && mobileImage ? (
+    <picture>
+      <source media="(max-width: 767px)" srcset={mobileImage} />
+      <img class="lz-phero__media" src={image} alt="" />
+    </picture>
   ) : image ? (
     <img class="lz-phero__media" src={image} alt="" />
   ) : (
