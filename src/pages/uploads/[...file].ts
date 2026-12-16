@@ -12,8 +12,8 @@ export const GET: APIRoute = async ({ params }) => {
   const requested = params.file;
   if (!requested) return new Response(null, { status: 404 });
 
-  const filePath = resolveUploadPath(requested);
-  if (!filePath) return new Response(null, { status: 403 });
+  const filePath = await resolveUploadPath(requested);
+  if (!filePath) return new Response(null, { status: 404 });
 
   try {
     const file = await fs.readFile(filePath);

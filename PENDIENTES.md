@@ -73,11 +73,11 @@ Login y sesión:
 
 Usuarios:
 - [x] Validar las secciones de `usuarios.ts` contra el catálogo.
-- [ ] Contemplar la carrera de "último admin" (dos admins degradándose a la vez).
+- [x] Contemplar la carrera de "último admin" (dos admins degradándose a la vez). Arreglado (16/12/2026): `updateAdminUser` y `deleteAdminUser` cuentan los admins dentro de una transacción con `SELECT ... FOR UPDATE`; el segundo pedido espera al primero y ve el resultado real.
 
 Imágenes:
-- [ ] Validar el formato real de la imagen con `sharp(...).metadata()`, no el tipo MIME que manda el cliente. Fijar `limitInputPixels`.
-- [ ] En `resolveUploadPath`, agregar `fs.realpath` (el comentario dice que rechaza symlinks y no lo hace).
+- [x] Validar el formato real de la imagen con `sharp(...).metadata()`, no el tipo MIME que manda el cliente. Fijar `limitInputPixels`. Arreglado (16/12/2026): acepta JPG, PNG, WebP, GIF y AVIF (HEIF) según el contenido, no según lo que dice el navegador, con tope de 50 MP.
+- [x] En `resolveUploadPath`, agregar `fs.realpath` (el comentario dice que rechaza symlinks y no lo hace). Arreglado (16/12/2026): compara la ruta real del archivo con la del directorio y sólo sirve archivos comunes; lo que se escapa da 404.
 
 Código:
 - [x] `ministerios/[slug].astro:166`: usar `instagramHref()` en lugar del `href` crudo.
@@ -85,12 +85,12 @@ Código:
 - [x] `novedades.ts`: armar la lista de novedades dentro del callback de `update()`. Hoy, dos ediciones simultáneas del mismo ministerio pisan una.
 
 Revisar a mano:
-- [ ] Confirmar que `.env.example` y `.env.hostinger.example` tienen sólo valores de ejemplo, también en el historial de git.
+- [x] Confirmar que `.env.example` y `.env.hostinger.example` tienen sólo valores de ejemplo, también en el historial de git. Revisado (16/12/2026) en las ramas dev, main y old-dev, historial completo: sólo valores de ejemplo o vacíos (`change-me`, `test`, `admin@example.com`, `root`, `127.0.0.1`). Nunca se commiteó un `.env` real y no aparecen tokens ni claves con forma de secreto en ningún archivo del historial.
 
 ### Sin revisar en esta pasada (quedó para una auditoría `standard`)
 
-- [ ] Páginas públicas hermanas que muestran datos de ministerios: `ministerios/kids.astro`, `ministerios/index.astro`, `anexos/[slug].astro`, `nosotros.astro`, y las tarjetas y el footer de `NocheLayout`.
-- [ ] El patrón `readEnv` en `youtube.ts` y `site.ts`. Se miró de pasada y no expone secretos.
+- [x] Páginas públicas hermanas que muestran datos de ministerios: `ministerios/kids.astro`, `ministerios/index.astro`, `anexos/[slug].astro`, `nosotros.astro`, y las tarjetas y el footer de `NocheLayout`. Revisado (16/12/2026): los links salen de `whatsappHref`/`instagramHref` (sólo http(s) o URL armada por el código), los slugs vienen del código y no se editan, no hay `set:html`. Sin cambios.
+- [x] El patrón `readEnv` en `youtube.ts` y `site.ts`. Se miró de pasada y no expone secretos. Revisado (16/12/2026): los dos ya usan `readEnv` de `src/lib/env.ts` (sólo `process.env`).
 
 `npm audit` en 0: las 4 moderadas (css-what y css-select dentro de svgo, que usa Astro) se resolvieron con `overrides` en `package.json`, sin bajar Astro. Sacar el override cuando svgo actualice sus dependencias.
 

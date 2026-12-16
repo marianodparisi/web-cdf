@@ -9,6 +9,20 @@ const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 /** Ancho suficiente para los heroes del sitio sin dejar archivos enormes. */
 const MAX_WIDTH = 1600;
 
+/**
+ * Tope de píxeles al decodificar. Un PNG de pocos KB puede declarar 30.000 ×
+ * 30.000 y pedir gigas de memoria al abrirlo. 50 MP cubre las cámaras de 48 MP
+ * de los celulares actuales.
+ */
+const MAX_INPUT_PIXELS = 50_000_000;
+
+/**
+ * Formatos que sharp decodifica y que tiene sentido subir como foto. sharp
+ * informa AVIF como 'heif'; un HEIC de iPhone también pasa este filtro, pero
+ * si sharp no trae el decodificador falla al procesarlo y se avisa.
+ */
+const ALLOWED_FORMATS = new Set(['jpeg', 'png', 'webp', 'gif', 'avif', 'heif']);
+
 export class UploadError extends Error {}
 
 /**
@@ -22,19 +36,37 @@ export class UploadError extends Error {}
  * El original no se conserva: es lo que haría explotar el disco.
  */
 export const saveUploadedImage = async (file: File): Promise<string> => {
-  if (!file.type.startsWith('image/')) {
-    throw new UploadError('El archivo tiene que ser una imagen.');
-  }
-
   if (file.size > MAX_INPUT_BYTES) {
     throw new UploadError('La imagen es demasiado grande. El máximo es 20 MB.');
   }
 
   const input = Buffer.from(await file.arrayBuffer());
 
+  // El tipo que manda el navegador (`file.type`) lo elige el cliente y no
+  // prueba nada. Se mira el contenido real: formato y tamaño en píxeles.
+  let format: string | undefined;
+  let width = 0;
+  let height = 0;
+  try {
+    const metadata = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
+    format = metadata.format;
+    width = metadata.width ?? 0;
+    height = metadata.height ?? 0;
+  } catch {
+    throw new UploadError('El archivo tiene que ser una imagen (JPG, PNG, WebP, GIF o AVIF).');
+  }
+
+  if (!format || !ALLOWED_FORMATS.has(format) || !width || !height) {
+    throw new UploadError('El archivo tiene que ser una imagen (JPG, PNG, WebP, GIF o AVIF).');
+  }
+
+  if (width * height > MAX_INPUT_PIXELS) {
+    throw new UploadError('La imagen tiene demasiados píxeles. Probá con una foto de menos de 50 MP.');
+  }
+
   let output: Buffer;
   try {
-    output = await sharp(input)
+    output = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })
       .webp({ quality: 80 })
@@ -57,16 +89,33 @@ export const saveUploadedImage = async (file: File): Promise<string> => {
   return `/uploads/${relativePath}`;
 };
 
+const isInside = (dir: string, target: string) => {
+  const prefix = dir.endsWith(path.sep) ? dir : dir + path.sep;
+  return target.startsWith(prefix);
+};
+
 /**
  * Resuelve una ruta pedida a la ruta real dentro del directorio de subidas.
- * Devuelve null si se escapa del directorio (`..`, rutas absolutas, symlinks).
+ * Devuelve null si se escapa del directorio (`..`, rutas absolutas, symlinks)
+ * o si no es un archivo común.
+ *
+ * El chequeo de texto solo frena `..` y rutas absolutas. Un symlink dentro de
+ * uploads que apunte afuera (a `.env`, por ejemplo) lo pasa, así que además se
+ * compara la ruta real (`realpath`) del archivo contra la real del directorio.
  */
-export const resolveUploadPath = (requestedPath: string) => {
+export const resolveUploadPath = async (requestedPath: string) => {
   const uploadsDir = getUploadsDir();
   const resolved = path.resolve(uploadsDir, requestedPath);
+  if (!isInside(uploadsDir, resolved)) return null;
 
-  const prefix = uploadsDir.endsWith(path.sep) ? uploadsDir : uploadsDir + path.sep;
-  if (!resolved.startsWith(prefix)) return null;
+  try {
+    const [realDir, realFile] = await Promise.all([fs.realpath(uploadsDir), fs.realpath(resolved)]);
+    if (!isInside(realDir, realFile)) return null;
 
-  return resolved;
+    const stat = await fs.stat(realFile);
+    return stat.isFile() ? realFile : null;
+  } catch {
+    // No existe (o no se puede leer): para quien pide es lo mismo que un 404.
+    return null;
+  }
 };

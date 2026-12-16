@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import {
-  countAdmins,
+  LastAdminError,
   createAdminUser,
   deleteAdminUser,
   listAdminUsers,
@@ -58,11 +58,16 @@ export const POST: APIRoute = async (context) => {
         return backTo(PATH, { error: 'No podés sacarte el acceso a vos mismo.' });
       }
 
-      if (target.role === 'admin' && (await countAdmins()) <= 1) {
-        return backTo(PATH, { error: 'Es el único administrador. Nombrá otro antes de sacarlo.' });
+      // El chequeo de "último admin" va adentro de deleteAdminUser, con las
+      // filas bloqueadas: contar acá dejaba pasar dos bajas simultáneas.
+      try {
+        await deleteAdminUser(id);
+      } catch (error) {
+        if (error instanceof LastAdminError) {
+          return backTo(PATH, { error: 'Es el único administrador. Nombrá otro antes de sacarlo.' });
+        }
+        throw error;
       }
-
-      await deleteAdminUser(id);
       return backTo(PATH, { ok: `${target.username} ya no tiene acceso.` });
     }
 
@@ -75,13 +80,16 @@ export const POST: APIRoute = async (context) => {
       return backTo(PATH, { error: 'La contraseña tiene que tener al menos 8 caracteres.' });
     }
 
-    // Sin esto, un admin puede bajarse a editor sin querer y dejar el panel sin
-    // nadie que pueda gestionar accesos.
-    if (target.role === 'admin' && role === 'editor' && (await countAdmins()) <= 1) {
-      return backTo(PATH, { error: 'Es el único administrador. Nombrá otro antes de bajarlo a editor.' });
+    // updateAdminUser rechaza dejar el panel sin admins, con las filas
+    // bloqueadas para que dos cambios simultáneos no pasen los dos.
+    try {
+      await updateAdminUser(id, { role, sections, password: password || undefined });
+    } catch (error) {
+      if (error instanceof LastAdminError) {
+        return backTo(PATH, { error: 'Es el único administrador. Nombrá otro antes de bajarlo a editor.' });
+      }
+      throw error;
     }
-
-    await updateAdminUser(id, { role, sections, password: password || undefined });
     return backTo(PATH, { ok: `Se guardaron los accesos de ${target.username}.` });
   } catch (error) {
     console.error('[admin] error gestionando usuarios:', error);

@@ -383,8 +383,13 @@ export const createAdminUser = async (input: {
   return result.insertId;
 };
 
-export const replaceUserSections = async (userId: number, sections: string[]) => {
-  const db = getPool();
+type Executor = Pick<mysql.Pool, 'execute'>;
+
+export const replaceUserSections = async (
+  userId: number,
+  sections: string[],
+  db: Executor = getPool()
+) => {
   await db.execute('DELETE FROM user_sections WHERE user_id = ?', [userId]);
 
   for (const section of sections) {
@@ -395,40 +400,95 @@ export const replaceUserSections = async (userId: number, sections: string[]) =>
   }
 };
 
+/** Se lanza cuando un cambio dejaría el panel sin ningún administrador. */
+export class LastAdminError extends Error {}
+
+/**
+ * Corre `fn` en una transacción que tiene tomadas las filas de todos los
+ * admins (`FOR UPDATE`). Si dos admins se bajan a editor (o se borran) a la
+ * vez, el segundo espera a que termine el primero y recién ahí cuenta, así
+ * que ve el resultado real y no puede dejar el panel sin administradores.
+ * Contar fuera de la transacción, como antes, dejaba pasar a los dos.
+ */
+const withAdminsLocked = async <T>(
+  fn: (conn: mysql.PoolConnection, adminIds: number[]) => Promise<T>
+) => {
+  const conn = await getPool().getConnection();
+
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.execute<mysql.RowDataPacket[]>(
+      `SELECT id FROM admin_users WHERE role = 'admin' ORDER BY id FOR UPDATE`
+    );
+    const result = await fn(conn, rows.map((row) => Number(row.id)));
+    await conn.commit();
+    return result;
+  } catch (error) {
+    await conn.rollback().catch(() => {});
+    throw error;
+  } finally {
+    conn.release();
+  }
+};
+
 export const updateAdminUser = async (
   userId: number,
   input: { role: AdminRole; sections: string[]; password?: string }
 ) => {
   await ensureAdminSchema();
 
-  const db = getPool();
-  const [rows] = await db.execute<mysql.RowDataPacket[]>(
-    'SELECT role FROM admin_users WHERE id = ? LIMIT 1',
-    [userId]
-  );
-  const roleChanged = rows[0] && rows[0].role !== input.role;
+  // bcrypt tarda: se calcula antes de tomar el lock para no frenar a nadie.
+  const passwordHash = input.password ? await bcrypt.hash(input.password, 10) : null;
 
-  await db.execute('UPDATE admin_users SET role = ? WHERE id = ?', [input.role, userId]);
+  await withAdminsLocked(async (conn, adminIds) => {
+    const [rows] = await conn.execute<mysql.RowDataPacket[]>(
+      'SELECT role FROM admin_users WHERE id = ? LIMIT 1 FOR UPDATE',
+      [userId]
+    );
+    if (!rows[0]) return;
 
-  if (input.password) {
-    const passwordHash = await bcrypt.hash(input.password, 10);
-    await db.execute('UPDATE admin_users SET password_hash = ? WHERE id = ?', [passwordHash, userId]);
-  }
+    const wasAdmin = rows[0].role === 'admin';
+    const roleChanged = rows[0].role !== input.role;
 
-  // Un reseteo de contraseña o un cambio de rol cortan las sesiones abiertas:
-  // si la contraseña se filtró, la sesión de quien la usó también se cae.
-  if (input.password || roleChanged) await revokeSessions(userId);
+    // Sin esto, un admin puede bajarse a editor sin querer y dejar el panel
+    // sin nadie que pueda gestionar accesos.
+    if (wasAdmin && input.role !== 'admin' && adminIds.filter((id) => id !== userId).length === 0) {
+      throw new LastAdminError('Es el único administrador.');
+    }
 
-  // Las secciones se guardan también para un admin, aunque no las use: llega a
-  // todo igual (`loadAdminSession` le devuelve `[]`). Antes se borraban, y si
-  // más adelante volvía a editor reaparecía sin ningún acceso y sin registro de
-  // lo que tenía asignado.
-  await replaceUserSections(userId, input.sections);
+    await conn.execute('UPDATE admin_users SET role = ? WHERE id = ?', [input.role, userId]);
+
+    if (passwordHash) {
+      await conn.execute('UPDATE admin_users SET password_hash = ? WHERE id = ?', [passwordHash, userId]);
+    }
+
+    // Un reseteo de contraseña o un cambio de rol cortan las sesiones abiertas:
+    // si la contraseña se filtró, la sesión de quien la usó también se cae.
+    if (passwordHash || roleChanged) {
+      await conn.execute(
+        'UPDATE admin_users SET session_version = session_version + 1 WHERE id = ?',
+        [userId]
+      );
+    }
+
+    // Las secciones se guardan también para un admin, aunque no las use: llega
+    // a todo igual (`loadAdminSession` le devuelve `[]`). Antes se borraban, y
+    // si más adelante volvía a editor reaparecía sin ningún acceso y sin
+    // registro de lo que tenía asignado.
+    await replaceUserSections(userId, input.sections, conn);
+  });
 };
 
 export const deleteAdminUser = async (userId: number) => {
   await ensureAdminSchema();
-  await getPool().execute('DELETE FROM admin_users WHERE id = ?', [userId]);
+
+  await withAdminsLocked(async (conn, adminIds) => {
+    if (adminIds.includes(userId) && adminIds.length <= 1) {
+      throw new LastAdminError('Es el único administrador.');
+    }
+
+    await conn.execute('DELETE FROM admin_users WHERE id = ?', [userId]);
+  });
 };
 
 /** Cuántos admins quedan. Sirve para no borrar al último y quedar afuera. */
