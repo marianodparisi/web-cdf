@@ -13,6 +13,7 @@
  * `headerText` o `assertAddress`: así no puede agregar destinatarios ni
  * cabeceras con saltos de línea.
  */
+import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import net from 'node:net';
 import tls from 'node:tls';
