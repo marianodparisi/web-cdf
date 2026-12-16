@@ -859,6 +859,8 @@ p.lz-body { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.55; color: 
 .lz-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .lz-check { display: flex; gap: 12px; align-items: flex-start; color: var(--soft); font-size: 0.9rem; }
 .lz-check input { margin-top: 3px; accent-color: var(--accent); }
+.lz-form__status { margin: 0; padding: 14px 16px; border-left: 2px solid var(--accent); border-radius: 0 12px 12px 0; background: rgba(255, 255, 255, 0.05); color: var(--white); font-size: 0.95rem; line-height: 1.5; }
+.lz-form__status[data-state='error'] { border-left-color: #e07a6a; }
 .lz-form .lz-btn { justify-self: start; cursor: pointer; }
 
 /* ── Artículo ───────────────────────────────────────────────────────────── */

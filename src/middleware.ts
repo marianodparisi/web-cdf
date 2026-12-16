@@ -68,12 +68,16 @@ const withSecurityHeaders = async (response: Response, url: URL) => {
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
-  // Formularios del panel: sólo se aceptan si vienen de un dominio de la
-  // iglesia (login incluido). Reemplaza al checkOrigin de Astro, que detrás del
-  // proxy de Hostinger rompía el login (ver astro.config.mjs). Sin cabecera
-  // Origin se deja pasar: la cookie SameSite=Lax ya no viaja desde otros
-  // sitios. `Origin: null` (iframe sandbox, data:) se rechaza.
-  if (context.request.method === 'POST' && pathname.startsWith('/api/admin')) {
+  // Formularios del panel y formularios públicos (/api/formulario): sólo se
+  // aceptan si vienen de un dominio de la iglesia (login incluido). Reemplaza
+  // al checkOrigin de Astro, que detrás del proxy de Hostinger rompía el login
+  // (ver astro.config.mjs). Sin cabecera Origin se deja pasar: la cookie
+  // SameSite=Lax ya no viaja desde otros sitios. `Origin: null` (iframe
+  // sandbox, data:) se rechaza.
+  if (
+    context.request.method === 'POST' &&
+    (pathname.startsWith('/api/admin') || pathname === '/api/formulario')
+  ) {
     const origin = context.request.headers.get('origin');
     if (origin) {
       let host = '';

@@ -1,0 +1,111 @@
+---
+/**
+ * Lo que comparten los formularios públicos (Contacto, IETE, Discipulados):
+ * qué formulario es, el campo trampa contra bots, el aviso de resultado y el
+ * script que envía sin recargar la página.
+ *
+ * Va adentro del <form>, que apunta a `/api/formulario` con method="post" y
+ * lleva `data-form-envio`. Sin JavaScript el endpoint redirige con
+ * `?enviado=…` y este componente muestra el aviso desde la URL.
+ *
+ * El aviso toma colores del tema de cada página con `class`
+ * (`lz-form__status`, `ie-form__status`, `dc-form__status`).
+ */
+import { HONEYPOT_FIELD, resultFromUrl, resultMessage, type FormId } from '../lib/forms';
+
+interface Props {
+  form: FormId;
+  class: string;
+}
+
+const { form, class: className } = Astro.props;
+const result = resultFromUrl(Astro.url);
+---
+
+<input type="hidden" name="formulario" value={form} />
+
+<div class="form-envio__trampa" aria-hidden="true">
+  <label>
+    No completar este campo
+    <input type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+  </label>
+</div>
+
+<p
+  class:list={['form-envio__status', className]}
+  data-form-status
+  data-state={result === 'ok' ? 'ok' : result ? 'error' : undefined}
+  role="status"
+  aria-live="polite"
+  hidden={!result}
+>
+  {result && resultMessage(form, result)}
+</p>
+
+<style is:global>
+  /* Fuera de la vista sin `display: none`, que algunos bots detectan. */
+  .form-envio__trampa {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .form-envio__status[hidden] {
+    display: none;
+  }
+  form[data-form-envio] {
+    position: relative;
+  }
+  form[data-form-envio][aria-busy='true'] button[type='submit'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  /*
+   * Envía con fetch y muestra el resultado en el mismo lugar, sin perder lo
+   * escrito si algo falla. Si el navegador no corre esto, el formulario se
+   * envía igual y vuelve con el aviso en la URL.
+   */
+  const ERROR = 'No pudimos enviarlo. Probá de nuevo en un rato o escribinos a info@corazondefuego.com.';
+
+  document.querySelectorAll<HTMLFormElement>('form[data-form-envio]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-form-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const label = button?.textContent ?? '';
+
+    const show = (ok: boolean, message: string) => {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.state = ok ? 'ok' : 'error';
+      status.hidden = false;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (form.getAttribute('aria-busy') === 'true') return;
+
+      form.setAttribute('aria-busy', 'true');
+      if (button) button.textContent = 'Enviando…';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+        const ok = Boolean(response.ok && data?.ok);
+        show(ok, data?.message || ERROR);
+        if (ok) form.reset();
+      } catch {
+        show(false, ERROR);
+      } finally {
+        form.removeAttribute('aria-busy');
+        if (button) button.textContent = label;
+      }
+    });
+  });
+</script>

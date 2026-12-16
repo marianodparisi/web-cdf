@@ -96,7 +96,9 @@ Revisar a mano:
 
 ## 2. Producción
 
-- [ ] Formularios de Contacto, IETE y Discipulados: hoy tienen `action="#"` y no envían nada. Falta decidir el destino (mail, WhatsApp o una sección "Mensajes" en el panel).
+- [x] Formularios de Contacto, IETE y Discipulados: mandan un mail a `info@corazondefuego.com` (16/12/2026). Asuntos "Contacto web", "Inscripción IETE" e "Inscripción Discipulados", más el nombre de quien escribe; Reply-To es el correo del visitante. Endpoint `/api/formulario`, definición en `src/lib/forms.ts`, cliente SMTP propio en `src/lib/mailer.ts` (sin dependencias). Campo trampa contra bots y límite de 5 envíos por IP cada 30 minutos. Funciona con y sin JavaScript.
+  - [ ] **Hostinger, apps de dev y de prod:** cargar en el entorno de ejecución `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER=info@corazondefuego.com` y `SMTP_PASSWORD` (la de la casilla info@). `MAIL_TO` es opcional. Sin `SMTP_PASSWORD` el formulario muestra un error y no manda nada.
+  - [ ] Probar un envío real desde dev.corazondefuego.com y ver que llegue a info@ (revisar también Spam).
 - [ ] Hostinger, app de prod: `SITE_URL=https://www.corazondefuego.com` más MySQL y `YOUTUBE_HANDLE`.
 - [ ] Hostinger, app de dev: `SITE_URL=https://dev.corazondefuego.com`.
 - [ ] Hostinger: redirección 301 de `corazondefuego.com` a `www.corazondefuego.com`.

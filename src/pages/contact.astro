@@ -4,6 +4,7 @@
  * a la derecha; los datos son los de la página anterior.
  */
 import NocheLayout from '../layouts/NocheLayout.astro';
+import FormEnvio from '../components/FormEnvio.astro';
 import NocheHero from '../components/noche/NocheHero.astro';
 import NocheCta from '../components/noche/NocheCta.astro';
 import { anexos } from '../data/anexos';
@@ -35,8 +36,8 @@ const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(direcc
         <h2 class="lz-title" data-r>Completá tus datos.</h2>
         <p class="lz-body" style="margin-top: 14px" data-r>Nos contactamos con vos a la brevedad.</p>
 
-        {/* `action="#"` igual que la página anterior: todavía no hay endpoint. */}
-        <form class="lz-form" action="#" method="post" data-r>
+        {/* Llega por mail a info@ (src/lib/forms.ts y /api/formulario). */}
+        <form class="lz-form" id="formulario" action="/api/formulario" method="post" data-form-envio data-r>
           <label class="lz-field">
             <span>Nombre</span>
             <input type="text" name="nombre" placeholder="Tu nombre" required />
@@ -50,6 +51,7 @@ const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(direcc
             <textarea name="mensaje" rows="5" placeholder="Contanos cómo podemos ayudarte" required></textarea>
           </label>
           <button class="lz-btn" type="submit">Enviar mensaje</button>
+          <FormEnvio form="contacto" class="lz-form__status" />
         </form>
       </div>
 

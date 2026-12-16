@@ -8,6 +8,7 @@
  * el mismo sitio. El contenido sale de `src/data/educativos.ts`.
  */
 import NocheLayout from '../../layouts/NocheLayout.astro';
+import FormEnvio from '../../components/FormEnvio.astro';
 import { educativos } from '../../data/educativos';
 import '../../styles/iete.css';
 
@@ -155,8 +156,8 @@ const restoPrimero = primerParrafo.slice(1);
           <p class="ie-text">{p.ctaText}</p>
         </div>
 
-        {/* `action="#"`: todavía no hay endpoint, igual que antes. */}
-        <form class="ie-form" action="#" method="post" data-r>
+        {/* Llega por mail a info@ (src/lib/forms.ts y /api/formulario). */}
+        <form class="ie-form" id="formulario" action="/api/formulario" method="post" data-form-envio data-r>
           <p class="ie-form__head">Solicitud · {p.name}</p>
           <label class="ie-field">
             <span>WhatsApp</span>
@@ -185,6 +186,7 @@ const restoPrimero = primerParrafo.slice(1);
             <span>Acepto el aviso de privacidad y protección de datos personales.</span>
           </label>
           <button class="ie-btn" type="submit">Enviar solicitud</button>
+          <FormEnvio form="iete" class="ie-form__status" />
         </form>
       </div>
     </section>

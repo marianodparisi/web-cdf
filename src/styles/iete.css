@@ -159,6 +159,8 @@
 .ie-check { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; color: var(--soft); }
 .ie-check input { margin-top: 3px; accent-color: var(--wine); }
 .ie-form .ie-btn { justify-self: start; }
+.ie-form__status { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--rule); font-family: var(--serif); font-style: italic; font-size: 1.05rem; line-height: 1.5; color: var(--wine); }
+.ie-form__status[data-state='error'] { color: var(--wine-2); font-style: normal; font-family: 'Inter Tight', sans-serif; font-size: 0.95rem; }
 
 /* ── Cierre ─────────────────────────────────────────────────────────────── */
 .ie-cta { padding: clamp(90px, 11vw, 150px) 0 clamp(56px, 7vw, 88px); background: var(--wine); text-align: center; color: var(--paper); border-top: 4px double var(--gold); }
