@@ -107,7 +107,7 @@ Revisar a mano:
 
 ## 3. Contenido que tiene que pasar la iglesia
 
-- [ ] Sedes Villa Palito, Rojas, Santos Vega y Villa Minetti (`src/data/anexos.ts`): ya muestran la localidad real (Villa Palito y Barrio Santos Vega en La Matanza, Rojas en Buenos Aires, Villa Minetti en Santa Fe). Faltan la calle y número, horarios, años, historia y fotos. Santos Vega ya tiene dirección y horarios reales (20/12, por Pablo Ponzio); le faltan años, historia y fotos.
+- [ ] Sedes Villa Palito, Rojas, Santos Vega y Villa Minetti (`src/data/anexos.ts`): ya muestran la localidad real (Villa Palito y Barrio Santos Vega en La Matanza, Rojas en Buenos Aires, Villa Minetti en Santa Fe). Faltan la calle y número, horarios, años, historia y fotos. Santos Vega ya tiene dirección, horarios y fotos reales (20/12); le faltan años e historia.
   - Villa Palito ya tiene fotos reales (16/12/2026, en `public/sedes/palito/`): hero de la reunión en desktop, logo de la pared en celular y una tira con el salón, el cartel y el logo. Le faltan calle y número, años e historia. Horarios: en la pared dice jueves 19 hs y domingos 18 hs, reunión general; falta que la iglesia lo confirme para reemplazar los de ejemplo.
 - [ ] Ramos Mejía: los horarios dicen "reuniones generales" sin hora, mientras que Contacto dice Vie y Sáb 20 hs, Dom 9:30 y 11 hs. Hay que unificar.
 - [ ] Misiones (`src/data/missions.ts`): Mozambique figura como "Próxima" con fecha de octubre de 2025. Hay que actualizarla o pasarla a "Realizada". Las fotos de Mozambique y Salta son de stock.
