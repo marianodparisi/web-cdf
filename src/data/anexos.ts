@@ -110,6 +110,7 @@ export const anexos: Anexo[] = [
     fotos: [
       { src: '/sedes/santos-vega/banda.webp', alt: 'La banda de Santos Vega en el escenario', ratio: 4 / 3 },
       { src: '/sedes/santos-vega/alabanza.webp', alt: 'Chicos y grandes de pie durante la alabanza en Santos Vega', ratio: 4 / 3 },
+      { src: '/sedes/santos-vega/titeres.webp', alt: 'Chicos de Santos Vega con títeres', ratio: 4 / 3 },
       { src: '/sedes/santos-vega/salon.webp', alt: 'El salón de Santos Vega durante una reunión', ratio: 4 / 3, soloDesktop: true },
     ],
     storyTitle: 'Esperanza firme para servir y acompañar.',
