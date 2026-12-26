@@ -64,6 +64,8 @@ const columnas = [
 ];
 
 const destacada = missions[0];
+/* Las salidas con fotos propias tienen su tira debajo del mapa. */
+const conFotos = missions.filter((m) => m.fotos && m.fotos.length > 0);
 ---
 
 <NocheLayout title="Misiones · Iglesia Corazón de Fuego" description="Misiones de Corazón de Fuego: llevar el evangelio a otras ciudades y naciones, y cómo podés sumarte.">
@@ -213,7 +215,13 @@ const destacada = missions[0];
                     style={`--x: ${l.x}%; --y: ${l.y}%`}
                     data-ficha={s.slug}
                   >
-                    <img src={s.image} alt={s.place} loading="lazy" />
+                    {/* Con video, la ficha lo muestra en loop y sin sonido, como un gif;
+                        la imagen queda de póster mientras carga. */}
+                    {s.video ? (
+                      <video src={s.video} poster={s.image} autoplay muted loop playsinline preload="metadata" aria-label={s.place}></video>
+                    ) : (
+                      <img src={s.image} alt={s.place} loading="lazy" />
+                    )}
                     <div class="lz-mapa__cuerpo">
                       <span class="lz-spaced">{s.country} · {s.mes} {s.year} · {s.proxima ? 'Próxima' : 'Realizada'}</span>
                       <h3 class="lz-mapa__lugar">{s.place}</h3>
@@ -227,6 +235,25 @@ const destacada = missions[0];
         )}
       </div>
     </section>
+
+    {conFotos.map((m) => (
+      <section class="lz-section lz-dark" id={`fotos-${m.slug}`}>
+        <div class="lz-wrap">
+          <div class="lz-head">
+            <h2 class="lz-lockup lz-lockup--md" data-r>
+              <span>{m.place.toLowerCase()}</span>
+              <span class="lz-lockup__shift">en fotos</span>
+            </h2>
+            <p class="lz-quote lz-quote--side" data-r>{m.country}. <strong>{m.focus}.</strong></p>
+          </div>
+          <div class="lz-strip" data-r>
+            {m.fotos!.map((foto) => (
+              <img src={foto.src} alt={foto.alt} loading="lazy" style={`--r: ${foto.ratio}`} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
 
     <NocheCta title="¿Querés ir?" text="Escribinos y te contamos cómo prepararte para la próxima salida.">
       <a class="lz-btn" href="/contact">Escribinos</a>

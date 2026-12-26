@@ -11,6 +11,11 @@ export interface Mission {
   startDate: string;
   image: string;
   video?: string;
+  /**
+   * Fotos reales de la salida, en una tira de alto parejo: cada una ocupa
+   * ancho según su proporción (`ratio` = ancho / alto).
+   */
+  fotos?: { src: string; alt: string; ratio: number }[];
   summary: string;
   focus: string;
 }
@@ -22,9 +27,13 @@ export const missions: Mission[] = [
     country: 'África',
     stage: 'Proxima',
     startDate: '2025-10-01',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBGvlfxoZ2T0HVvzaJK4f6loCzk_BzLERbiD7SFld9M1VhIEDpk0XOmNtwpc52ne1l43m_NLjZa7xQ2DeGu77uNcdw70hFpyi02TsvaRA4pwHsGD1bVRbSRoa8mpvK0QN6UFkt37htyl9ZsJ4pZ74yVv3QEQ0V0kpaUvQ1AvtrNN11axWFfEy3Eqfb2RIi3mAV_hdrcbhiv9sV22LcNnJp2YcGOl4VpRWvG7F6jtwOEdH8lDpAlhLk9lhHMlmZbPx8S5KcJWm4J9fY',
+    image: '/missions/mozambique/poster.webp',
     video: '/missions/mozambique-compressed.mp4',
+    fotos: [
+      { src: '/missions/mozambique/predicacion.webp', alt: 'Predicación bajo un techo de caña en Mozambique, con chicos y grandes sentados', ratio: 4 / 3 },
+      { src: '/missions/mozambique/equipo.webp', alt: 'Equipo con guardapolvos blancos en un salón de Mozambique', ratio: 3 / 4 },
+      { src: '/missions/mozambique/grupo.webp', alt: 'Grupo reunido en un salón de Mozambique', ratio: 4 / 3 },
+    ],
     summary:
       'Salida misionera para compartir el evangelio, servir a comunidades locales y fortalecer el trabajo pastoral junto a iglesias que ya están sembrando fe, esperanza y acompañamiento en la región.',
     focus: 'Evangelismo y acompañamiento pastoral',

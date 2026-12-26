@@ -1039,7 +1039,8 @@ p.lz-body { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.55; color: 
   transition: opacity 0.28s ease, transform 0.28s var(--ease), visibility 0.28s;
 }
 .lz-mapa__ficha.is-active { opacity: 1; visibility: visible; transform: translate(-50%, calc(-100% - 26px)) scale(1); }
-.lz-mapa__ficha img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.lz-mapa__ficha img,
+.lz-mapa__ficha video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .lz-mapa__cuerpo { display: grid; gap: 6px; padding: 14px 16px 18px; }
 .lz-mapa__cuerpo .lz-spaced { color: var(--soft); font-size: 0.55rem; letter-spacing: 0.2em; }
 .lz-mapa__lugar { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.025em; }
