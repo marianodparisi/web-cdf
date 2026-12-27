@@ -744,7 +744,7 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 /* En celular la radio no ocupa toda la pantalla: alto según el contenido y
    menos aire arriba y abajo (pedido del usuario, 27/12/2026). */
 @media (max-width: 900px) {
-  .lz-radio { min-height: 0; }
+  .lz-radio { min-height: 0; margin: 24px 20px; border-radius: 24px; }
   .lz-radio__inner { gap: 24px; padding-top: 56px; padding-bottom: 48px; }
 }
 
