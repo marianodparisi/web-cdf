@@ -174,11 +174,21 @@ const footerColumns = [
       { label: 'Contacto', href: '/contact' },
     ],
   },
-  { header: 'Sedes', links: sedes.map((sede) => ({ label: sede.name, href: sede.href })) },
+  /* Sede Central lleva a la página de Ramos Mejía (es la misma sede, así que
+     no se repite abajo) y el listado queda al final (27/12/2026). */
+  {
+    header: 'Sedes',
+    links: [
+      { label: 'Sede Central', href: '/anexos/ramos-mejia' },
+      ...sedes.slice(1).filter((sede) => sede.href !== '/anexos/ramos-mejia').map((sede) => ({ label: sede.name, href: sede.href })),
+      { label: 'Todas las sedes', href: '/anexos' },
+    ],
+  },
   {
     header: 'Participar',
     links: [
       { label: 'Discipulados', href: '/institucional/discipulados' },
+      { label: 'IETE', href: '/institucional/iete' },
       { label: 'Misiones', href: '/misiones' },
       { label: 'Evangelismo', href: '/evangelismo' },
     ],

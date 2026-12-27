@@ -161,7 +161,7 @@ const restoPrimero = primerParrafo.slice(1);
           <p class="ie-form__head">Solicitud · {p.name}</p>
           <label class="ie-field">
             <span>WhatsApp</span>
-            <input type="tel" name="whatsapp" placeholder="10 dígitos" required />
+            <input type="tel" name="whatsapp" placeholder="Ej: 11 2345-6789" required />
           </label>
           <label class="ie-field">
             <span>Correo electrónico *</span>
@@ -171,19 +171,13 @@ const restoPrimero = primerParrafo.slice(1);
             <span>Nombres *</span>
             <input type="text" name="nombres" placeholder="Tus nombres" required />
           </label>
-          <div class="ie-form__row">
-            <label class="ie-field">
-              <span>Primer apellido *</span>
-              <input type="text" name="apellido1" placeholder="Primer apellido" required />
-            </label>
-            <label class="ie-field">
-              <span>Segundo apellido</span>
-              <input type="text" name="apellido2" placeholder="Segundo apellido" />
-            </label>
-          </div>
+          <label class="ie-field">
+            <span>Apellido *</span>
+            <input type="text" name="apellido1" placeholder="Tu apellido" required />
+          </label>
           <label class="ie-check">
             <input type="checkbox" name="privacidad" required />
-            <span>Acepto el aviso de privacidad y protección de datos personales.</span>
+            <span>Acepto que me contacten con estos datos.</span>
           </label>
           <button class="ie-btn" type="submit">Enviar solicitud</button>
           <FormEnvio form="iete" class="ie-form__status" />

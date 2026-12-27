@@ -134,7 +134,7 @@ const pasos = p.ejes.map((eje) => {
         <form class="dc-form" id="formulario" action="/api/formulario" method="post" data-form-envio data-r>
           <label class="dc-field">
             <span>WhatsApp</span>
-            <input type="tel" name="whatsapp" placeholder="10 dígitos" required />
+            <input type="tel" name="whatsapp" placeholder="Ej: 11 2345-6789" required />
           </label>
           <label class="dc-field">
             <span>Correo electrónico *</span>
@@ -144,19 +144,13 @@ const pasos = p.ejes.map((eje) => {
             <span>Nombres *</span>
             <input type="text" name="nombres" placeholder="Tus nombres" required />
           </label>
-          <div class="dc-form__row">
-            <label class="dc-field">
-              <span>Primer apellido *</span>
-              <input type="text" name="apellido1" placeholder="Primer apellido" required />
-            </label>
-            <label class="dc-field">
-              <span>Segundo apellido</span>
-              <input type="text" name="apellido2" placeholder="Segundo apellido" />
-            </label>
-          </div>
+          <label class="dc-field">
+            <span>Apellido *</span>
+            <input type="text" name="apellido1" placeholder="Tu apellido" required />
+          </label>
           <label class="dc-check">
             <input type="checkbox" name="privacidad" required />
-            <span>Acepto el aviso de privacidad y protección de datos personales.</span>
+            <span>Acepto que me contacten con estos datos.</span>
           </label>
           <button class="dc-btn" type="submit">Enviar solicitud</button>
           <FormEnvio form="discipulados" class="dc-form__status" />

@@ -14,7 +14,7 @@ export const educativos = {
     // títulos y acentos de la página coincidan con la marca IETE.
     color: '#8e253f',
     logo: '/educativos/ietelogo.png',
-    lead: 'Si tu sueño es servir en la iglesia, este lugar también es para ti.',
+    lead: 'Si tu sueño es servir en la iglesia, este lugar también es para vos.',
     lead2:
       'Si sentís un llamado a ser pastor o misionero, si deseás plantar iglesias, o si simplemente querés crecer para mejorar el mundo que te rodea, este espacio fue diseñado para ayudarte a dar ese siguiente paso.',
     statement: 'Formación integral para líderes cristianos en el mundo actual.',
@@ -85,7 +85,7 @@ export const educativos = {
     incluye: ['Clases en línea', 'Asesorías en tiempo real', 'Contenido formativo semanal'],
     presenciales: ['Retiro de sanidad', 'Viaje misionero', 'Conferencia presencial', 'Masterclass especial'],
     ctaTitle: 'Quiero conocer más sobre IETE',
-    ctaText: 'Déjanos tus datos y te compartimos información sobre el programa, la modalidad y el proceso de inscripción.',
+    ctaText: 'Dejanos tus datos y te compartimos información sobre el programa, la modalidad y el proceso de inscripción.',
   },
 
   discipulados: {

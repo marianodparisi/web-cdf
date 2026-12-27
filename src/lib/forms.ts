@@ -29,7 +29,7 @@ type FormDef = {
   fields: Field[];
   /** Arma el nombre a mostrar a partir de los campos ya limpios. */
   name: (values: Record<string, string>) => string;
-  /** Pide tildar el aviso de privacidad (casilla `privacidad`). */
+  /** Pide tildar "Acepto que me contacten con estos datos" (casilla `privacidad`). */
   consent?: boolean;
   success: string;
 };
@@ -38,11 +38,10 @@ const inscripcion: Field[] = [
   { name: 'whatsapp', label: 'WhatsApp', required: true, max: 40 },
   { name: 'email', label: 'Correo electrónico', required: true, max: 254 },
   { name: 'nombres', label: 'Nombres', required: true, max: 120 },
-  { name: 'apellido1', label: 'Primer apellido', required: true, max: 80 },
-  { name: 'apellido2', label: 'Segundo apellido', max: 80 },
+  { name: 'apellido1', label: 'Apellido', required: true, max: 80 },
 ];
 
-const fullName = (v: Record<string, string>) => [v.nombres, v.apellido1, v.apellido2].filter(Boolean).join(' ');
+const fullName = (v: Record<string, string>) => [v.nombres, v.apellido1].filter(Boolean).join(' ');
 
 export const FORMS: Record<FormId, FormDef> = {
   contacto: {
