@@ -76,7 +76,9 @@ export const anexos: Anexo[] = [
     localLabel: 'Familia de fe',
     locationTitle: 'Te esperamos en Ramos Mejía.',
     addressLines: ['Leandro N. Alem 467', 'Ramos Mejía, Buenos Aires'],
-    meetingsLines: ['Domingos — reuniones generales', 'Actividades ministeriales durante la semana'],
+    // Los mismos horarios que la sede central muestra en el inicio, el menú y
+    // Contacto (pedido del usuario, 27/12/2026).
+    meetingsLines: ['Viernes — 20 hs', 'Sábados — 20 hs', 'Domingos — 9:30 y 11 hs', 'Actividades ministeriales durante la semana'],
     ctaTitle: 'Un lugar para encontrarte con Dios.',
     ctaText: 'La Sede Ramos Mejía es una casa abierta para cada persona y familia que quiere crecer en fe, comunidad y servicio.',
     color: '#c5a059',
