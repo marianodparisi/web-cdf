@@ -2,8 +2,9 @@
  * Datos de las sedes: fuente única de la ruta dinámica `anexos/[slug].astro`,
  * del menú Visitanos, de contacto, nosotros, ministerios y el sitemap.
  *
- * Sólo Ramos Mejía tiene datos reales; el resto de las sedes todavía lleva
- * dirección, horarios y fotos de ejemplo hasta que la iglesia los pase.
+ * Ramos Mejía tiene datos reales y Rojas, su dirección y horario reales; el
+ * resto todavía lleva dirección, horarios y fotos de ejemplo hasta que la
+ * iglesia los pase.
  */
 export interface Anexo {
   slug: string;
@@ -96,8 +97,10 @@ export const anexos: Anexo[] = [
     localValue: '100%',
     localLabel: 'Corazón local',
     locationTitle: 'Te esperamos en el corazón de Rojas.',
-    addressLines: ['Rojas, Buenos Aires'],
-    meetingsLines: ['Domingos — 10:00 AM y 19:00 PM'],
+    // Dirección y horario reales (pasados por el usuario, 27/12/2026); el resto
+    // de los textos y fotos de Rojas todavía es de ejemplo.
+    addressLines: ['Presidente Perón 311, esquina Kennedy', 'Rojas, Buenos Aires'],
+    meetingsLines: ['Domingos — 18 hs'],
     ctaTitle: 'Una mesa abierta para cada familia.',
     ctaText: 'La Sede Rojas sigue creciendo con una visión sencilla: crear un lugar cercano donde cada persona pueda encontrar fe, comunidad y esperanza.',
     color: '#775a19',
