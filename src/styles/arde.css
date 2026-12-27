@@ -246,6 +246,5 @@
 }
 
 /* Menú colgante: ajustes del tema. */
-.lz--arde .lz-visit__pin { --visit-icon: #1c110b; }
 .lz--arde .lz-drop__all { color: #c2410c; }
 .lz--arde .lz-nav__group.is-open > .lz-nav__item { background: rgba(28, 17, 11, 0.12); color: #1c110b; }

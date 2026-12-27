@@ -518,18 +518,16 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 .lz-pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .lz-drop__feature:hover .lz-pill i { transform: rotate(45deg); }
 
-/* Visitanos: pin y el horario debajo. Sigue siendo .lz-btn, así los temas
-   (Kids, Arde, educativos) le siguen dando su color. */
-.lz-btn.lz-visit { gap: 9px; padding: 4px 16px 4px 4px; }
-.lz-visit__pin { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: currentColor; }
-.lz-visit__pin svg { width: 16px; height: 16px; fill: none; stroke: var(--visit-icon, #f6f1e7); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Visitanos: el texto y el horario debajo, sin el pin de Maps (pedido del
+   usuario, 27/12/2026). Sigue siendo .lz-btn, así los temas (Kids, Arde,
+   educativos) le siguen dando su color. Mismo alto que con el pin. */
+.lz-btn.lz-visit { min-height: 40px; padding: 0 18px; }
 .lz-visit__txt { display: grid; line-height: 1.05; text-align: left; }
 .lz-visit__txt strong { font-size: 0.8rem; font-weight: 800; }
 .lz-visit__txt small { font-size: 0.62rem; font-weight: 600; opacity: 0.65; letter-spacing: 0; }
 @media (max-width: 560px) {
   .lz-visit__txt small { display: none; }
-  .lz-btn.lz-visit { padding-right: 14px; }
-  .lz-visit__pin { width: 28px; height: 28px; }
+  .lz-btn.lz-visit { min-height: 36px; padding: 0 16px; }
 }
 .lz-nav__utils { display: flex; align-items: center; gap: 10px; }
 
