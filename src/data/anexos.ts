@@ -2,9 +2,9 @@
  * Datos de las sedes: fuente única de la ruta dinámica `anexos/[slug].astro`,
  * del menú Visitanos, de contacto, nosotros, ministerios y el sitemap.
  *
- * Todas las sedes tienen dirección y horario reales. Los textos de historia de
- * Rojas y Villa Minetti, y las fotos de Villa Minetti, siguen siendo de
- * ejemplo hasta que la iglesia los pase.
+ * Todas las sedes tienen dirección, horario y fotos reales. Los textos de
+ * historia de Rojas y Villa Minetti siguen siendo de ejemplo hasta que la
+ * iglesia los pase.
  */
 export interface Anexo {
   slug: string;
@@ -145,8 +145,14 @@ export const anexos: Anexo[] = [
     slug: 'villa-minetti',
     name: 'Villa Minetti',
     subtitle: 'Una comunidad cercana que abraza la fe, la amistad y el servicio en cada encuentro.',
-    heroImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB908V11_FIakv8e3l1tLYBeF1KgdFnipoOlkTF4ZFjgUq8rK_M9YlMQOrMeAfguPkfGt5MsHrqbCw1mtQmyugn_5HdLrPOgNM8l9YD7ddMmngIK49UOQP0x-6GjzrrMs7nS7rgHHAzc9mj-gb6f8hy110_5sEeHyRw_Tbj0CWVduSOHLWF3A6a_NM_q_ox89Yc96BN3cTKwByl1tyTZPPqK75l55gpKUMl6AnBripRHTH-KzTd_TOrgv60fIBv9nJEivbWkIOURzA',
-    storyImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBfUq8CHRcb6ZNX-xKFKh6QvOXKkK7fACA_SPrcINKk5w5yDa460qCtqP76drLxLO5XwI5olAiSXY7_9gPsyvpVI-2IVer2mQhyWUnZg3Tb66GTtnGwZWWXx-_RKV92tT8KmMvjA4KY8cA2FCgU7hlpmWKyOJuW_iFPuOuZjNIKs1DVGT8lRiVQG3jm5AtzZevAatB62YC4Il1SN8wkNpRGzyH0WFkOkPhMAHR5haFSHy51B9z6OY1VJuS3rvXJ5uYMaJbfUuF5vz4',
+    // Fotos reales que pasó el usuario (27/12/2026). La de la alabanza trae el
+    // logo de la casa arriba a la izquierda: el hero la usa recortada, sin logo.
+    heroImage: '/sedes/villa-minetti/alabanza.webp',
+    heroImageMobile: '/sedes/villa-minetti/alabanza-vertical.webp',
+    ogImage: '/sedes/villa-minetti/alabanza-og.jpg',
+    fotos: [
+      { src: '/sedes/villa-minetti/collage.webp', alt: 'La banda y la congregación de Villa Minetti durante la alabanza', ratio: 4 / 5 },
+    ],
     storyTitle: 'Una comunidad que crece con constancia y ternura.',
     storyParagraphs: ['En Villa Minetti venimos construyendo un espacio donde la fe se vive de forma sencilla, cercana y real. Cada reunión abre la puerta a nuevas amistades, nuevas historias y nuevas oportunidades para acompañarnos.', 'Con el paso del tiempo, esta sede se convirtió en un punto de referencia para familias, jóvenes y vecinos que buscan una comunidad con raíces profundas, visión clara y una presencia amorosa en la ciudad.'],
     yearsValue: '4+',
