@@ -709,6 +709,12 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 .lz-plate--tile .lz-lockup { align-self: center; justify-self: center; }
 .lz-plate--tile .lz-logo { justify-self: center; }
 .lz-plate--tile .lz-mesh { transition: transform 1.4s var(--ease); }
+/* En compu la placa del Devocional va cuadrada y no 4:5, para que no quede
+   tan alta al lado de la columna del texto (pedido del usuario, 27/12/2026).
+   En celular sigue 4:5. */
+@media (min-width: 901px) {
+  .lz-devo .lz-plate--tile { aspect-ratio: 1 / 1; }
+}
 /* Placa con la foto del devocional: la imagen a sangre, apenas agrandada, y
    un velo que la funde con el fondo (oscuro arriba y abajo para la cita y el
    logo, viñeta en los bordes y un toque del dorado de la casa). Sin filter:
