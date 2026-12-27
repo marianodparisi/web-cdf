@@ -182,17 +182,17 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
         <div class="lz-wrap lz-devo">
           <div class="lz-devo__text">
             <p class="lz-spaced" data-r>Devocional</p>
-            <h2 class="lz-title" data-r>Contenido sobre vida cristiana, formación y aliento bíblico para tu semana.</h2>
             <div class="lz-devo__post" data-r>
               <span class="lz-spaced">{devotional.weekLabel}</span>
               <span class="lz-devo__name">{devotional.title}</span>
             </div>
-            <a class="lz-btn" href="/devocional" data-r>Ver todos los devocionales</a>
           </div>
 
-          {/* Con imagen cargada, la placa muestra la foto del devocional bajo un
+          {/* La placa lleva al devocional de la semana (pedido del usuario,
+              27/12/2026: sin bajada ni botón, la imagen es el link).
+              Con imagen cargada, la placa muestra la foto del devocional bajo un
               velo oscuro; sin imagen, el degradé de siempre. */}
-          <a class={`lz-plate lz-plate--tile${devotional.image ? ' lz-plate--photo' : ''}`} href="/devocional" data-r>
+          <a class={`lz-plate lz-plate--tile${devotional.image ? ' lz-plate--photo' : ''}`} href={`/devocional/${devotional.slug}`} data-r>
             {devotional.image ? (
               <>
                 <img class="lz-plate__photo" src={devotional.image} alt="" loading="lazy" />
