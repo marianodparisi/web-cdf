@@ -12,24 +12,6 @@ import { getMinistries } from '../lib/content/collections';
 const ministries = await getMinistries();
 const mapsUrl = 'https://maps.app.goo.gl/mEVMgoTXbV3BULVq8';
 
-const pilares = [
-  {
-    n: '01',
-    title: 'Darle a Dios el lugar central.',
-    text: 'Nuestra primera respuesta es ministrar al Señor con gratitud, reverencia y alabanza.',
-  },
-  {
-    n: '02',
-    title: 'Ponernos de acuerdo con su voluntad.',
-    text: 'Intercedemos por nuestras familias, la ciudad y todo lo que Dios desea transformar.',
-  },
-  {
-    n: '03',
-    title: 'Caminar como discípulos de Jesús.',
-    text: 'Crecemos en comunidad para vivir la fe con carácter, convicción y servicio.',
-  },
-];
-
 const fotos = ['/sedes/nosotros1.JPG', '/sedes/nosotros2.JPG', '/sedes/nosotros3.JPG'];
 ---
 
@@ -61,20 +43,6 @@ const fotos = ['/sedes/nosotros1.JPG', '/sedes/nosotros2.JPG', '/sedes/nosotros3
           Creemos que la iglesia es una familia espiritual llamada a revelar a Cristo con palabras,
           obras y una vida rendida a Dios.
         </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="lz-section lz-dark">
-    <div class="lz-wrap">
-      <div class="lz-cols">
-        {pilares.map((p) => (
-          <div class="lz-col" data-r>
-            <span class="lz-col__n">{p.n}</span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </div>
-        ))}
       </div>
     </div>
   </section>
