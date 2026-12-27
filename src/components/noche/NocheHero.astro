@@ -35,7 +35,7 @@ const size = Math.max(...lines.map((line) => line.length)) > 9 ? 'lg' : 'xl';
       <source src={video} type="video/mp4" />
     </video>
   ) : image && mobileImage ? (
-    <picture>
+    <picture class="lz-phero__media">
       <source media="(max-width: 767px)" srcset={mobileImage} />
       <img class="lz-phero__media" src={image} alt="" />
     </picture>
