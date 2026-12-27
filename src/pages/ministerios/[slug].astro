@@ -34,7 +34,8 @@ const esLogo = ['life', 'gold'].includes(ministry.slug);
 /* Fotos propias, las que ya viven en `/public/ministries`. Sin material
    propio la grilla no se muestra: un hueco es más honesto que fotos ajenas. */
 const fotosPorMinisterio: Record<string, string[]> = {
-  life: ['/ministries/life/life1.jpg', '/ministries/life/life3.jpg', '/ministries/life/life4.jpeg'],
+  // Fotos nuevas de Life que pasó el usuario (27/12/2026).
+  life: ['/ministries/life/life-restauracion.webp', '/ministries/life/life-predica.webp', '/ministries/life/life-grupal.webp'],
   gold: [
     '/ministries/gold/gold-1.webp',
     '/ministries/gold/gold-2.webp',
@@ -50,8 +51,14 @@ const fotosApaisadas = ['gold'].includes(ministry.slug);
    cargada, tiene prioridad: es la más nueva. */
 const portadaPorMinisterio: Record<string, string> = {
   gold: '/ministries/gold/gold-hero.webp',
+  life: '/ministries/life/life-hero.webp',
+};
+/* Portada vertical para celular, cuando la de compu es apaisada. */
+const portadaCelular: Record<string, string> = {
+  life: '/ministries/life/life-hero-vertical.webp',
 };
 const portada = ministry.photo || portadaPorMinisterio[ministry.slug];
+const portadaMobile = ministry.photo ? undefined : portadaCelular[ministry.slug];
 
 const columnas = [
   ministry.schedule && { n: '01', title: 'Cuándo nos reunimos', text: ministry.schedule },
@@ -77,7 +84,7 @@ const lines = nameWords.length > 1 ? [nameWords.slice(0, -1).join(' '), nameWord
 
 <NocheLayout title={`${ministry.name} · Iglesia Corazón de Fuego`} description={ministry.excerpt} image={portada || undefined}>
     <div class="lz-tint" style={`--m: ${color}`}>
-      <NocheHero lines={lines} kicker={ministry.area} image={portada || undefined}>
+      <NocheHero lines={lines} kicker={ministry.area} image={portada || undefined} mobileImage={portadaMobile}>
         <Fragment slot="quote">{ministry.excerpt}</Fragment>
         <a class="lz-btn" href="#participar">Quiero participar</a>
       </NocheHero>
