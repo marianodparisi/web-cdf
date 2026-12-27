@@ -741,6 +741,12 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 .lz-radio__inner { display: grid; grid-template-rows: auto 1fr auto; gap: 40px; padding-top: var(--section); padding-bottom: clamp(48px, 6vw, 80px); }
 .lz-radio .lz-lockup { align-self: center; justify-self: center; }
 .lz-radio .lz-tag { justify-self: center; }
+/* En celular la radio no ocupa toda la pantalla: alto según el contenido y
+   menos aire arriba y abajo (pedido del usuario, 27/12/2026). */
+@media (max-width: 900px) {
+  .lz-radio { min-height: 0; }
+  .lz-radio__inner { gap: 24px; padding-top: 56px; padding-bottom: 48px; }
+}
 
 /* ── FOOTER ─────────────────────────────────────────────────────────────── */
 .lz-footer { padding: clamp(80px, 10vw, 140px) 0 40px; background: var(--bg); border-top: 1px solid var(--faint); }
