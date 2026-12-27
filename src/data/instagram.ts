@@ -31,21 +31,26 @@ const muestra: Record<Slug, { account: IgAccount; post: IgPost }> = {
   arde: {
     account: { username: 'cdfarde', avatar: '/ministries/arde/arde.png', url: 'https://www.instagram.com/cdfarde/' },
     post: {
-      type: 'carousel',
-      media: ['/ministries/arde/arde1.webp', '/ministries/arde/ardehero.webp', '/ministries/arde/campaarde.jpg'],
-      caption: '¡Así vivimos el Campa Arde 2026! 🔥\nGracias a cada uno de los que hicieron posible estos días. Deslizá para ver más fotos 👉',
-      date: '2026-10-05T18:00:00Z',
-      permalink: 'https://www.instagram.com/cdfarde/',
+      // Copia de la última publicación real de @cdfarde (pedido del usuario,
+      // 27/12/2026), hasta que se conecte la API.
+      type: 'image',
+      media: ['/ministries/arde/ig-arde-play.webp'],
+      caption: '🎲 ¡QUE COMIENCE EL JUEGO!\nHoy tenemos nuestro último encuentro ARDE del año y queremos cerrarlo a lo grande🔥\nUna tarde llena de juegos, desafíos, risas y momentos para compartir juntos\n📅 Sábado 26 de diciembre\n⏰ 18hs 📍Sede Gaona\n¡Nos vemos en ARDE PLAY! 🕹️',
+      date: '2026-12-26T15:00:00Z',
+      permalink: 'https://www.instagram.com/cdfarde/p/DhaYjqXgjKt/',
     },
   },
   kids: {
     account: { username: 'cdf.kids', avatar: '/ministries/kids/kids.png', url: 'https://www.instagram.com/cdf.kids/' },
     post: {
-      type: 'carousel',
-      media: ['/ministries/kids/campakids.jpg', '/sanadosvertical.jpg', '/gozovertical.jpg'],
-      caption: '¡Campa Kids: Escuela de Superhéroes! 🦸‍♀️🦸\nMirá todo lo que vivimos este fin de semana 👉',
-      date: '2026-10-06T18:00:00Z',
-      permalink: 'https://www.instagram.com/cdf.kids/',
+      // Copia de la última publicación real de @cdf.kids (pedido del usuario,
+      // 27/12/2026), hasta que se conecte la API. Es un carrusel: acá va sólo
+      // la portada, porque las demás fotos muestran chicos.
+      type: 'image',
+      media: ['/ministries/kids/ig-resumen-clases.webp'],
+      caption: '¡Un sábado en Kids! ☁️\nEntre juegos, risas, actividades y momentos compartidos, disfrutamos de una tarde muy especial ❤️\nLes compartimos un poquito de lo que vivimos este sábado. 🥰\n¡Los esperamos el próximo sábado para seguir compartiendo momentos todos juntos! 🙌🏻',
+      date: '2026-12-10T15:00:00Z',
+      permalink: 'https://www.instagram.com/cdf.kids/p/DgyLvV8mv4i/',
     },
   },
 };

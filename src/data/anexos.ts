@@ -92,7 +92,7 @@ export const anexos: Anexo[] = [
     name: 'Rojas',
     subtitle: 'Un lugar de encuentro y esperanza en el corazón de nuestra ciudad.',
     // Fotos y video reales que pasó el usuario (27/12/2026). El video es una
-    // prueba: los primeros 22 s del dron llegando al edificio, sin sonido.
+    // prueba: 12 s del dron frente al edificio (del 17 al 29 del original), sin sonido.
     heroImage: '/sedes/rojas/edificio-poster.webp',
     heroVideo: '/sedes/rojas/edificio.mp4',
     ogImage: '/sedes/rojas/reunion-og.jpg',
