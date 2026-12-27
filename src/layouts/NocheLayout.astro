@@ -290,12 +290,19 @@ const footerColumns = [
     <div class="lz-mobile" data-mobile>
       {menu.map((group) =>
         group.items ? (
-          <div class="lz-mobile__group">
-            <p class="lz-spaced">{group.label}</p>
-            {group.items.map((item) => (
-              <a href={item.href}>{item.title}</a>
-            ))}
-          </div>
+          <details class="lz-mobile__group" name="lz-mobile">
+            {/* Cerrado por defecto: se abre al tocar (pedido del usuario,
+                27/12/2026). `name` hace que se abra uno por vez. */}
+            <summary class="lz-mobile__top lz-mobile__toggle">
+              {group.label}
+              <span class="lz-mobile__caret" aria-hidden="true"></span>
+            </summary>
+            <div class="lz-mobile__items">
+              {group.items.map((item) => (
+                <a href={item.href}>{item.title}</a>
+              ))}
+            </div>
+          </details>
         ) : (
           <a class="lz-mobile__top" href={group.href}>{group.label}</a>
         )

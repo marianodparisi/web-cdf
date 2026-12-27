@@ -555,8 +555,12 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 .lz-menu-open .lz-mobile { opacity: 1; visibility: visible; }
 .lz-menu-open { overflow: hidden; }
 .lz-mobile__top { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
-.lz-mobile__group { display: grid; gap: 10px; }
-.lz-mobile__group .lz-spaced { color: var(--soft); font-size: 0.6rem; margin-bottom: 4px; }
+.lz-mobile__group { display: block; }
+.lz-mobile__toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
+.lz-mobile__toggle::-webkit-details-marker { display: none; }
+.lz-mobile__caret { flex: none; width: 11px; height: 11px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.7; transform: translateY(-4px) rotate(45deg); transition: transform 0.35s var(--ease); }
+.lz-mobile__group[open] .lz-mobile__caret { transform: translateY(2px) rotate(225deg); }
+.lz-mobile__items { display: grid; gap: 12px; padding: 18px 0 6px; }
 .lz-mobile__group a { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
 
 /* ── HERO ───────────────────────────────────────────────────────────────── */
