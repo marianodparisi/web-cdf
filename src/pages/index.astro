@@ -25,23 +25,19 @@ import NocheLayout from '../layouts/NocheLayout.astro';
 import { isActive } from '../lib/content/expiry';
 import { visibleNotices } from '../lib/content/notices';
 import { ministryColors } from '../data/ministry-colors';
-import { seriesPlaylistUrl, streamsUrl } from '../data/series';
-import { getAnnouncements, getDevotionals, getMinistries, getSeries } from '../lib/content/collections';
+import { streamsUrl } from '../data/series';
+import { getAnnouncements, getDevotionals, getMinistries } from '../lib/content/collections';
 import { getEstadoVivos } from '../lib/youtube';
 
-const [devotionalPosts, ministries, sermonSeries, announcements, vivos] = await Promise.all([
+const [devotionalPosts, ministries, announcements, vivos] = await Promise.all([
   getDevotionals(),
   getMinistries(),
-  getSeries(),
   getAnnouncements(),
   /* Va en el mismo `Promise.all` para que su latencia se solape con la del
-     contenido. Devuelve null si falla: el botón cae a la serie actual. */
+     contenido. Devuelve null si falla: el botón cae a las transmisiones. */
   getEstadoVivos(),
 ]);
 
-const visibleSeries = sermonSeries.filter((series) => series.image && series.href);
-const [currentSeries] = visibleSeries;
-const pastSeries = visibleSeries.slice(1, 4);
 const [devotional] = devotionalPosts;
 
 /* El botón del hero lleva a las transmisiones del canal (pedido del usuario).
@@ -87,7 +83,7 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
          Como los videos de testimonio: la casa de fondo, cálida y con viñeta,
          la cita arriba a la izquierda y el logo abajo al centro. -->
     <header class="lz-hero">
-      <video class="lz-hero__video" autoplay muted loop playsinline preload="metadata" poster={currentSeries?.image}>
+      <video class="lz-hero__video" autoplay muted loop playsinline preload="metadata">
         <source src="/home/hero-v1-compressed.mp4" type="video/mp4" />
       </video>
       <div class="lz-hero__veil" aria-hidden="true"></div>
@@ -136,61 +132,11 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
       </div>
     </section>
 
-    <!-- ══════════ SERIE ACTUAL ══════════ -->
-    {currentSeries && (
-      <section class="lz-section lz-dark" id="series">
-        <div class="lz-wrap">
-          <div class="lz-head">
-            <h2 class="lz-lockup lz-lockup--md" data-r>
-              <span>serie</span>
-              <span class="lz-lockup__shift">actual</span>
-            </h2>
-            <p class="lz-quote lz-quote--side" data-r>
-              Cada mes abrimos una serie nueva: varias semanas seguidas sobre un mismo tema o un libro
-              de la Biblia. <strong>Todas quedan grabadas y ordenadas por serie en YouTube.</strong>
-            </p>
-          </div>
-
-          {/* El arte va limpio y entero, y el texto debajo: la portada ya trae
-              su propio título, y encima de ella lo tapaba y lo duplicaba. Si la
-              serie tiene versión vertical, el celular usa esa. */}
-          <a class="lz-serie" href={seriesPlaylistUrl} target="_blank" rel="noopener noreferrer" data-r>
-            <span class="lz-serie__art">
-              <picture>
-                {currentSeries.mobileImage && <source media="(max-width: 767px)" srcset={currentSeries.mobileImage} />}
-                <img src={currentSeries.image} alt={currentSeries.title} loading="lazy" />
-              </picture>
-            </span>
-            <span class="lz-serie__bar">
-              <span class="lz-serie__info">
-                <span class="lz-spaced">{currentSeries.subtitle}</span>
-                <span class="lz-serie__title">{currentSeries.title}</span>
-              </span>
-              <span class="lz-btn">Explorar la serie</span>
-            </span>
-          </a>
-
-          {pastSeries.length > 0 && (
-            <ol class="lz-past">
-              {pastSeries.map((series) => (
-                <li data-r>
-                  <a href={series.href} target="_blank" rel="noopener noreferrer">
-                    <span class="lz-past__title">{series.title.toLowerCase()}</span>
-                    <span class="lz-spaced">{series.subtitle}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      </section>
-    )}
-
     <!-- ══════════ QUÉ ESTÁ PASANDO ══════════
          Como el feed: piezas 4:5, foto con viñeta, título en mayúscula pesada
          con mezcla de pesos y el logo abajo. -->
     {agenda.length > 0 && (
-      <section class="lz-section lz-dark lz-dark--2" id="agenda">
+      <section class="lz-section lz-dark" id="agenda">
         <div class="lz-wrap">
           <div class="lz-head">
             <h2 class="lz-lockup lz-lockup--md" data-r>
@@ -228,9 +174,11 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
       </section>
     )}
 
-    <!-- ══════════ DEVOCIONAL ══════════ La placa del feed, tal cual. -->
+    <!-- ══════════ DEVOCIONAL ══════════ La placa del feed, tal cual.
+         Fondo carbón: los tonos se alternan (negro, carbón, crema) para que
+         se note dónde cambia cada sección. -->
     {devotional && (
-      <section class="lz-section lz-dark">
+      <section class="lz-section lz-tone-carbon">
         <div class="lz-wrap lz-devo">
           <div class="lz-devo__text">
             <p class="lz-spaced" data-r>Devocional</p>
@@ -268,7 +216,7 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
          Todas van sobre un degradé del color de cada ministerio. Los que tienen
          logo lo muestran; los demás, sólo el nombre: las fotos de esas fichas
          eran imágenes externas de relleno, no material de la casa. -->
-    <section class="lz-section lz-dark lz-dark--2" id="ministerios">
+    <section class="lz-section lz-tone-cream" id="ministerios">
       <div class="lz-wrap">
         <div class="lz-head">
           <h2 class="lz-lockup lz-lockup--md" data-r>

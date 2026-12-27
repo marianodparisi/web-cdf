@@ -153,6 +153,27 @@
 .lz-section { padding: var(--section) 0; }
 .lz-dark { background: var(--bg); transition: background-color 0.8s var(--ease); }
 .lz-dark--2 { background: var(--bg-2); }
+/* Tonos de sección del inicio (pedido del usuario, 27/12/2026): con todo en
+   el mismo negro no se notaba dónde cambiaba cada sección. Se alternan negro
+   (.lz-dark), carbón y crema; una sola sección crema por página alcanza.
+   En crema se invierten los tokens de texto; las fichas oscuras de adentro
+   (.lz-post, .lz-flyer, .lz-plate) vuelven a los claros. */
+.lz-tone-carbon { background: #16181f; }
+.lz-tone-cream {
+  --white: #0a0b10;
+  --soft: rgba(10, 11, 16, 0.68);
+  --faint: rgba(10, 11, 16, 0.16);
+  background: #f4f0ea;
+  color: var(--white);
+}
+.lz-tone-cream .lz-lockup { text-shadow: none; }
+.lz-tone-cream .lz-btn { color: #f4f0ea; }
+.lz-tone-cream :is(.lz-post, .lz-flyer, .lz-plate) {
+  --white: #fbf8f3;
+  --soft: rgba(251, 248, 243, 0.7);
+  --faint: rgba(251, 248, 243, 0.16);
+  color: var(--white);
+}
 .lz-wrap { position: relative; z-index: 2; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
 
 /* ── EL DEGRADÉ ─────────────────────────────────────────────────────────── */
