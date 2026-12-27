@@ -125,14 +125,14 @@ export const ministries: Ministry[] = [
   {
     slug: 'firmes-y-adelante',
     name: 'Firmes y Adelante',
-    area: 'Hombres y matrimonios',
+    area: 'Recuperación de adicciones',
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDeBRG3ZZOh247H-gEOZFvzjIHB4Lw5aCuXHgEA0N-6qAJ5PRGNQ7b852erovJwkMMLFTJQ1s4QZFGiRpsyop_fzpXLMobVSw5oYv2W6UU1OfPh8sIBusDjfyQjzpSwteKc65fb8OeFkcl30S3LCrMQBGmcNvd57kBzbwTfAaoHZwYxfi3bcZF0f57kUhfmKRCResG6crO7M0tP5LHSKEI_Aul3yIc3mjPEerL9YkX72F-szmtElrRwnaSZlmAjZ97l0-q0NHwm9Pg',
-    excerpt: 'Un espacio para fortalecer hombres y matrimonios con base en la Palabra.',
+    excerpt: 'Un espacio de acompañamiento para salir adelante de las adicciones, con base en la Palabra.',
     description:
-      'Firmes y Adelante acompana procesos de crecimiento para hombres y matrimonios, promoviendo unidad, madurez espiritual y liderazgo saludable en el hogar.',
+      'Firmes y Adelante acompaña a personas que atraviesan una adicción, con contención, la Palabra y una comunidad que camina a su lado en cada paso de la recuperación.',
     participation:
-      'Pueden sumarse varones y matrimonios de la casa. Hay espacios de mentoreo, consejería y comunión para caminar cada etapa.',
+      'Pueden acercarse quienes atraviesan una adicción y quieren salir adelante. Hay espacios de consejería, acompañamiento y comunión para caminar cada etapa.',
     schedule: 'Reuniones periódicas, grupos de discipulado y jornadas especiales.',
   },
 ];
