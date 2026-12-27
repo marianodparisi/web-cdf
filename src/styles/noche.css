@@ -715,6 +715,9 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
 @media (min-width: 901px) {
   .lz-devo .lz-plate--tile { aspect-ratio: 1 / 1; }
 }
+@media (max-width: 900px) {
+  .lz-devo__cta { display: none; }
+}
 /* Placa con la foto del devocional: la imagen a sangre, apenas agrandada, y
    un velo que la funde con el fondo (oscuro arriba y abajo para la cita y el
    logo, viñeta en los bordes y un toque del dorado de la casa). Sin filter:

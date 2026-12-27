@@ -186,6 +186,9 @@ const logoSlugs = new Set(['life', 'gold', 'kids', 'arde']);
               <span class="lz-spaced">{devotional.weekLabel}</span>
               <span class="lz-devo__name">{devotional.title}</span>
             </div>
+            {/* Botón solo en compu (pedido del usuario, 27/12/2026); en celular
+                la imagen ya queda debajo y es el link. */}
+            <a class="lz-btn lz-devo__cta" href={`/devocional/${devotional.slug}`} data-r>Leer devocional</a>
           </div>
 
           {/* La placa lleva al devocional de la semana (pedido del usuario,
