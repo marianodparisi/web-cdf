@@ -35,6 +35,22 @@ const instagram = instagramHref(arde.instagram);
 const contacto = whatsapp || '/contact';
 const lugar = placeLines(arde.place);
 const mapa = externalHref(arde.mapUrl);
+
+const fotos = [
+  { src: 'camp-escenario', alt: 'Arde Camp: los chicos frente al escenario' },
+  { src: 'globos', alt: 'Salida de Arde con globos en la puerta de la iglesia' },
+  { src: 'cafe-grupal', alt: 'Foto grupal en Arde Café' },
+  { src: 'banda', alt: 'La banda de Arde tocando' },
+  { src: 'grupo-afuera', alt: 'Un grupo de Arde al aire libre' },
+  { src: 'guitarra', alt: 'Un chico de Arde tocando la guitarra' },
+  { src: 'mesa-chicas', alt: 'Chicas de Arde en una mesa' },
+  { src: 'bateria', alt: 'Alabanza en Arde, con la batería adelante' },
+  { src: 'cafe-escenario', alt: 'Arde Café con la banda en el escenario' },
+  { src: 'mesa-chicos', alt: 'Chicos de Arde jugando en una mesa' },
+  { src: 'cafe-mesas', alt: 'El salón de Arde Café con las mesas llenas' },
+  { src: 'mesas', alt: 'Chicos de Arde compartiendo en las mesas' },
+  { src: 'mesa-amigos', alt: 'Amigos de Arde en una mesa' },
+];
 ---
 
 <NocheLayout title="Arde · Iglesia Corazón de Fuego" description="Arde: el ministerio de adolescentes de Corazón de Fuego. Una comunidad para descubrir tu identidad y vivir la fe con pasión." solidNav theme="arde">
@@ -57,8 +73,9 @@ const mapa = externalHref(arde.mapUrl);
         <div class="ad-hero__media" data-r>
           <figure class="ad-polaroid">
             <span class="ad-tape" aria-hidden="true"></span>
-            {/* La foto que se carga en el panel (Imágenes); sin foto, la del campa. */}
-            <img src={arde.photo || '/ministries/arde/arde1.webp'} alt="Los chicos de Arde" />
+            {/* La foto que se carga en el panel (Imágenes); sin foto, la grupal del
+                campa que pasó el usuario (27/12/2026). */}
+            <img src={arde.photo || '/ministries/arde/grupo-campa.webp'} alt="Los chicos de Arde en el campamento" />
           </figure>
           <img class="ad-sticker" src={arde.image} alt="Logo de Arde" />
         </div>
@@ -149,12 +166,13 @@ const mapa = externalHref(arde.mapUrl);
       </section>
     )}
 
-    <!-- ══════════ FOTOS ══════════ El collage del campamento, a sangre. -->
+    <!-- ══════════ FOTOS ══════════ Las fotos de Arde que pasó el usuario
+         (27/12/2026), en columnas con el borde y la sombra de la marca. -->
     <section class="ad-section ad-section--collage">
       <div class="ad-wrap">
-        <figure class="ad-collage" data-r>
-          <img src="/ministries/arde/ardehero.webp" alt="Collage de fotos de Arde" loading="lazy" />
-        </figure>
+        <div class="ad-gallery" data-r>
+          {fotos.map((f) => <img src={`/ministries/arde/fotos/${f.src}.webp`} alt={f.alt} loading="lazy" />)}
+        </div>
       </div>
     </section>
 

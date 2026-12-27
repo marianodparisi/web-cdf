@@ -169,6 +169,14 @@
 .ad-section--collage { background: var(--cream); }
 .ad-collage { margin: 0 auto; max-width: 820px; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 10px 10px 0 var(--orange); }
 .ad-collage img { width: 100%; }
+/* Galería de fotos: columnas de alto libre, cada foto con el borde y la
+   sombra naranja de la marca. 3 columnas en compu, 2 en celular. */
+.ad-gallery { columns: 3; column-gap: 18px; }
+.ad-gallery img { width: 100%; margin: 0 0 18px; break-inside: avoid; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--orange); background: var(--ink); }
+@media (max-width: 700px) {
+  .ad-gallery { columns: 2; column-gap: 12px; }
+  .ad-gallery img { margin-bottom: 12px; border-width: 2px; border-radius: 10px; box-shadow: 4px 4px 0 var(--orange); }
+}
 
 /* ── Cierre ─────────────────────────────────────────────────────────────── */
 .ad-cta {
