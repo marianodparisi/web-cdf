@@ -19,6 +19,7 @@ const fixedPages = [
   '/contact',
   '/institucional/iete',
   '/institucional/discipulados',
+  '/privacidad',
 ];
 
 const escapeXml = (value: string) =>

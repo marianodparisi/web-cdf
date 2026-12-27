@@ -1,0 +1,108 @@
+---
+/**
+ * Política de privacidad. Borrador genérico armado el 27/12/2026 a pedido de
+ * Mariano, para que la iglesia lo revise: describe lo que el sitio hace hoy
+ * (formularios por mail a info@, sin base de datos, sin cookies ni analítica en
+ * la parte pública). Lo marcado [completar] son datos que la iglesia tiene que
+ * poner; no son asesoramiento legal. Si cambia lo que hace el sitio (analítica,
+ * newsletter, guardar formularios), esta página se actualiza con su fecha.
+ */
+import NocheLayout from '../layouts/NocheLayout.astro';
+import NocheHero from '../components/noche/NocheHero.astro';
+
+const actualizada = '27 de diciembre de 2026';
+const email = 'info@corazondefuego.com';
+---
+
+<NocheLayout title="Política de privacidad · Iglesia Corazón de Fuego" description="Qué datos piden los formularios de la Iglesia Corazón de Fuego, para qué los usamos y cómo pedir que los borremos.">
+  <NocheHero short lines={['privacidad']} kicker="Política de privacidad" lead={`Última actualización: ${actualizada}.`} />
+
+  <div class="lz-dark lz-legal">
+    <article class="lz-article">
+      <p>
+        En esta página te contamos qué datos te pedimos cuando completás un formulario del sitio,
+        para qué los usamos y qué podés hacer con ellos. Tratamos tus datos de acuerdo con la
+        Ley 25.326 de Protección de Datos Personales de la República Argentina.
+      </p>
+
+      <h2>Quiénes somos</h2>
+      <p>
+        El sitio es de la Iglesia Corazón de Fuego, Leandro N. Alem 467, Ramos Mejía, Buenos Aires.
+        Responsable de los datos: <mark>[completar: nombre legal de la iglesia o asociación]</mark>,
+        CUIT <mark>[completar]</mark>. Para cualquier consulta sobre tus datos escribinos a
+        {' '}<a href={`mailto:${email}`}>{email}</a>.
+      </p>
+
+      <h2>Qué datos te pedimos</h2>
+      <ul>
+        <li><strong>Contacto:</strong> tu nombre, tu correo y el mensaje que nos escribas.</li>
+        <li><strong>IETE y Discipulados:</strong> tu WhatsApp, tu correo, tus nombres y tu apellido.</li>
+      </ul>
+      <p>
+        No te pedimos otros datos. Si en un mensaje nos contás algo personal, como un pedido de
+        oración, lo usamos sólo para responderte y acompañarte.
+      </p>
+
+      <h2>Para qué los usamos</h2>
+      <p>
+        Para responderte y, en IETE y Discipulados, para mandarte información sobre el programa,
+        los horarios y la inscripción. No te sumamos a listas de difusión ni te mandamos
+        publicidad sin que nos lo pidas.
+      </p>
+
+      <h2>Dónde quedan</h2>
+      <p>
+        El sitio no guarda los formularios en una base de datos. Cada envío llega por correo a
+        {' '}{email}, la casilla de la iglesia, alojada en Hostinger, nuestro proveedor de hosting
+        y correo. Lo leen sólo las personas de la iglesia que atienden esa casilla.
+      </p>
+      <p>
+        Para frenar envíos masivos, el servidor cuenta durante media hora cuántos formularios llegan
+        desde cada dirección IP. Ese conteo no se guarda ni se usa para otra cosa.
+      </p>
+      <p>
+        Guardamos tus datos mientras hagan falta para responderte o mientras participes de la
+        actividad que nos consultaste. <mark>[completar si la iglesia quiere fijar un plazo]</mark>
+      </p>
+
+      <h2>Con quién los compartimos</h2>
+      <p>
+        Con nadie. No vendemos, alquilamos ni cedemos tus datos. Sólo pasan por Hostinger, que
+        presta el servicio de hosting y correo.
+      </p>
+
+      <h2>Cookies y servicios de terceros</h2>
+      <p>
+        La parte pública del sitio no usa cookies propias ni herramientas de analítica o
+        publicidad. Las tipografías se descargan de Google Fonts, así que tu navegador se conecta
+        con Google para bajarlas. Los videos del Devocional se ven a través de YouTube, que puede
+        usar sus propias cookies. Los enlaces a Google Maps, WhatsApp, Instagram y YouTube llevan
+        a esos servicios, que tienen sus propias políticas de privacidad.
+      </p>
+
+      <h2>Tus derechos</h2>
+      <p>
+        Podés pedirnos en cualquier momento ver qué datos tenemos tuyos, corregirlos o que los
+        borremos. Escribinos a <a href={`mailto:${email}`}>{email}</a> y te respondemos dentro de
+        los plazos que fija la ley.
+      </p>
+      <p>
+        La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, tiene la
+        atribución de atender las denuncias y reclamos que se presenten por incumplimiento de las
+        normas sobre protección de datos personales.
+      </p>
+
+      <h2>Menores de edad</h2>
+      <p>
+        Si sos menor de 18 años, pedile a tu mamá, tu papá o un adulto responsable que complete el
+        formulario o que te acompañe al hacerlo.
+      </p>
+
+      <h2>Cambios</h2>
+      <p>
+        Si cambiamos algo de esta política, lo publicamos en esta página y actualizamos la fecha
+        de arriba.
+      </p>
+    </article>
+  </div>
+</NocheLayout>
