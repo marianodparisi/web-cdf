@@ -23,7 +23,7 @@ const mapsHref = `https://www.google.com/maps/search/${encodeURIComponent(anexo.
 
 <NocheLayout title={`Sede ${anexo.name} · Iglesia Corazón de Fuego`} description={`Sede ${anexo.name} de Corazón de Fuego: ${anexo.subtitle}`} image={anexo.ogImage ?? anexo.heroImage}>
   <div class="lz-tint" style={`--m: ${anexo.color}`}>
-    <NocheHero lines={[anexo.name.toLowerCase()]} kicker="Nuestras sedes" lead={anexo.subtitle} image={anexo.heroImage} mobileImage={anexo.heroImageMobile}>
+    <NocheHero lines={[anexo.name.toLowerCase()]} kicker="Nuestras sedes" lead={anexo.subtitle} image={anexo.heroImage} mobileImage={anexo.heroImageMobile} video={anexo.heroVideo}>
       <a class="lz-btn" href="#llegar">Cómo llegar</a>
       <a class="lz-btn lz-btn--ghost" href="#horarios">Ver horarios</a>
     </NocheHero>

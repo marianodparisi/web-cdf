@@ -796,6 +796,10 @@ html:not(.lz-js) .lz-nav__group:focus-within .lz-drop,
     rgba(8, 8, 12, 0.42);
 }
 .lz-phero > :not(.lz-phero__media):not(.lz-phero__veil):not(.lz-mesh) { position: relative; z-index: 2; }
+/* Con foto aparte para celular la foto va dentro de <picture>: sin esto la
+   regla de arriba lo vuelve una fila del hero, la foto queda adentro sin alto
+   (no se ve) y el texto baja (Santos Vega y Villa Palito, 27/12/2026). */
+.lz-phero > picture { display: contents; }
 .lz-phero__center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; }
 .lz-phero__kicker { color: var(--accent); }
 .lz-phero__lead { max-width: 30ch; font-size: clamp(1.25rem, 2.2vw, 1.9rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }

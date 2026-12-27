@@ -2,9 +2,9 @@
  * Datos de las sedes: fuente única de la ruta dinámica `anexos/[slug].astro`,
  * del menú Visitanos, de contacto, nosotros, ministerios y el sitemap.
  *
- * Ramos Mejía tiene datos reales y Rojas, su dirección y horario reales; el
- * resto todavía lleva dirección, horarios y fotos de ejemplo hasta que la
- * iglesia los pase.
+ * Todas las sedes tienen dirección y horario reales. Los textos de historia de
+ * Rojas y Villa Minetti, y las fotos de Villa Minetti, siguen siendo de
+ * ejemplo hasta que la iglesia los pase.
  */
 export interface Anexo {
   slug: string;
@@ -13,6 +13,8 @@ export interface Anexo {
   heroImage: string;
   /** Hero para celular (vertical). Sin esto, el celular usa `heroImage`. */
   heroImageMobile?: string;
+  /** Video en loop y sin sonido para el hero; `heroImage` queda de póster. */
+  heroVideo?: string;
   /** Imagen para compartir (WhatsApp, redes). Sin esto, `heroImage`. */
   ogImage?: string;
   /** Foto ancha de la historia. Se usa sólo si la sede no tiene `fotos`. */
@@ -57,8 +59,9 @@ export const anexos: Anexo[] = [
     localValue: '100%',
     localLabel: 'Presencia barrial',
     locationTitle: 'Una casa abierta para Villa Palito.',
-    addressLines: ['Villa Palito, Villa Constructora', 'La Matanza, Buenos Aires'],
-    meetingsLines: ['Sábados — 19:30 PM', 'Reuniones especiales durante el mes'],
+    // Dirección y horario reales (pasados por el usuario, 27/12/2026).
+    addressLines: ['Derqui 4205, esquina Terrada', 'Villa Palito, La Matanza, Buenos Aires'],
+    meetingsLines: ['Jueves — 19 hs', 'Domingos — 19 hs'],
     ctaTitle: 'Una sede que crece con su gente.',
     ctaText: 'Villa Palito sigue afirmando su identidad con una comunidad servicial, hospitalaria y lista para recibir a quienes desean conectar con Dios y con otros.',
     color: '#b87a3c',
@@ -88,8 +91,15 @@ export const anexos: Anexo[] = [
     slug: 'rojas',
     name: 'Rojas',
     subtitle: 'Un lugar de encuentro y esperanza en el corazón de nuestra ciudad.',
-    heroImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB908V11_FIakv8e3l1tLYBeF1KgdFnipoOlkTF4ZFjgUq8rK_M9YlMQOrMeAfguPkfGt5MsHrqbCw1mtQmyugn_5HdLrPOgNM8l9YD7ddMmngIK49UOQP0x-6GjzrrMs7nS7rgHHAzc9mj-gb6f8hy110_5sEeHyRw_Tbj0CWVduSOHLWF3A6a_NM_q_ox89Yc96BN3cTKwByl1tyTZPPqK75l55gpKUMl6AnBripRHTH-KzTd_TOrgv60fIBv9nJEivbWkIOURzA',
-    storyImage: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBfUq8CHRcb6ZNX-xKFKh6QvOXKkK7fACA_SPrcINKk5w5yDa460qCtqP76drLxLO5XwI5olAiSXY7_9gPsyvpVI-2IVer2mQhyWUnZg3Tb66GTtnGwZWWXx-_RKV92tT8KmMvjA4KY8cA2FCgU7hlpmWKyOJuW_iFPuOuZjNIKs1DVGT8lRiVQG3jm5AtzZevAatB62YC4Il1SN8wkNpRGzyH0WFkOkPhMAHR5haFSHy51B9z6OY1VJuS3rvXJ5uYMaJbfUuF5vz4',
+    // Fotos y video reales que pasó el usuario (27/12/2026). El video es una
+    // prueba: los primeros 22 s del dron llegando al edificio, sin sonido.
+    heroImage: '/sedes/rojas/edificio-poster.webp',
+    heroVideo: '/sedes/rojas/edificio.mp4',
+    ogImage: '/sedes/rojas/reunion-og.jpg',
+    fotos: [
+      { src: '/sedes/rojas/reunion.webp', alt: 'Reunión en la sede Rojas, con el predicador al frente', ratio: 16 / 9 },
+      { src: '/sedes/rojas/grupal.webp', alt: 'La familia de Rojas alrededor de una mesa compartida', ratio: 4 / 3 },
+    ],
     storyTitle: 'Cinco años siendo luz para nuestra ciudad.',
     storyParagraphs: ['Lo que comenzó como un pequeño grupo de vecinos con el deseo de compartir fe y compañerismo, se ha transformado en una comunidad vibrante que late al ritmo de Rojas.', 'A lo largo de estos más de 5 años de crecimiento, hemos visto cómo las pequeñas semillas de bondad se convierten en raíces profundas. Hoy, la Sede Rojas no es solo un edificio, es un faro local que acompaña, sostiene y celebra la vida de cada familia que cruza nuestras puertas.'],
     yearsValue: '5+',
@@ -144,8 +154,9 @@ export const anexos: Anexo[] = [
     localValue: '100%',
     localLabel: 'Compromiso local',
     locationTitle: 'Un punto de encuentro para Villa Minetti.',
-    addressLines: ['Villa Minetti, Santa Fe'],
-    meetingsLines: ['Domingos — 10:30 AM', 'Miércoles — 20:00 PM'],
+    // Dirección y horario reales, del Instagram de la iglesia (27/12/2026).
+    addressLines: ['San Martín 1031', 'Villa Minetti, Santa Fe'],
+    meetingsLines: ['Miércoles — 20 hs', 'Sábados — 20 hs', 'Domingos — 20 hs'],
     ctaTitle: 'Fe sencilla, comunidad real.',
     ctaText: 'Villa Minetti sigue creciendo con una identidad cálida y servicial, ofreciendo un espacio donde todos pueden sentirse parte desde el primer día.',
     color: '#8f6b4f',
